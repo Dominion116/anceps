@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 import { ease, noise, useCanvas } from './useCanvas'
 import type { Painter, Stage } from './useCanvas'
 import './ArtPanel.css'
@@ -28,7 +28,7 @@ function mix(ramp: Colour[], position: number): Colour {
   ]
 }
 
-/** Blue squares that brighten under the pointer and send out a ring when pressed. */
+/** Blue squares that flow as the page scrolls, brighten under the pointer and send out a ring when pressed. */
 function createPixels({ canvas, context, width, height, first, token }: Stage): Painter {
   const columns = Math.max(Math.round(width / CELL), 8)
   const rows = Math.max(Math.round(height / CELL), 6)
@@ -41,15 +41,13 @@ function createPixels({ canvas, context, width, height, first, token }: Stage): 
   const base = new Float32Array(columns * rows)
   const rings: { x: number; y: number; age: number }[] = []
   let intro = first ? 0 : 1
+  let flow: number | null = null
 
   for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < columns; x += 1) {
-      const u = x / columns
-      const v = y / rows
-      const waves = 0.4 + 0.24 * Math.sin(u * 6.4 + v * 2.2 + 0.6) + 0.2 * Math.cos(v * 4.4 - u * 5.2)
       const block = (noise(Math.floor(x / 5), Math.floor(y / 4)) - 0.5) * 0.34
       const cell = (noise(x + 31, y + 17) - 0.5) * 0.08
-      base[y * columns + x] = waves + block + cell
+      base[y * columns + x] = 0.4 + block + cell
     }
   }
 
@@ -67,6 +65,10 @@ function createPixels({ canvas, context, width, height, first, token }: Stage): 
         intro = Math.min(intro + seconds / 0.9, 1)
         moving = intro < 1
       }
+      const goal = (pointer.travel - 0.5) * 5
+      flow = flow === null ? goal : ease(flow, goal, 5, seconds)
+      if (Math.abs(flow - goal) > 0.004) moving = true
+
       for (const ring of rings) ring.age += seconds
       while (rings[0] && rings[0].age > 1.1) rings.shift()
       if (rings.length) moving = true
@@ -90,7 +92,11 @@ function createPixels({ canvas, context, width, height, first, token }: Stage): 
 
           /* On load the squares settle into place from left to right. */
           const local = Math.min(Math.max(intro * 2 - x / columns, 0), 1)
-          const settled = 0.25 + (base[index]! - 0.25) * local
+          const u = x / columns
+          const v = y / rows
+          const waves =
+            0.24 * Math.sin(u * 6.4 + v * 2.2 + 0.6 + flow) + 0.2 * Math.cos(v * 4.4 - u * 5.2 + flow * 1.4)
+          const settled = 0.25 + (base[index]! + waves - 0.25) * local
           const colour = mix(ramp, settled + after)
           const offset = index * 4
           image.data[offset] = colour[0]
@@ -108,7 +114,10 @@ function createPixels({ canvas, context, width, height, first, token }: Stage): 
 const GLYPHS = 'abefjkmnxyzMOXYZIJ0183&?!+-~:;|{}()^'
 const GLYPH_CELL = 28
 
-/** A field of characters. The ones near the pointer turn into the × that marks a split. */
+/**
+ * A field of characters. The ones near the pointer turn into the × that marks a split.
+ * Scrolling sweeps a band of × across the panel.
+ */
 function createGlyphs({ canvas, context, width, height, token }: Stage): Painter {
   const scale = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = Math.round(width * scale)
@@ -136,7 +145,10 @@ function createGlyphs({ canvas, context, width, height, token }: Stage): Painter
           const cx = x * GLYPH_CELL + GLYPH_CELL / 2
           const cy = y * GLYPH_CELL + GLYPH_CELL / 2
           const distance = pointer.active ? Math.hypot(cx - pointer.x, cy - pointer.y) : Infinity
-          const target = distance < 92 ? 1 - distance / 130 : 0
+          const near = distance < 92 ? 1 - distance / 130 : 0
+          const along = (x / columns + y / rows) / 2
+          const band = Math.exp(-((along - (pointer.travel * 1.6 - 0.3)) ** 2) / 0.006) * 0.75
+          const target = Math.max(near, band)
           const before = heat[index]!
           const after = ease(before, target, target > before ? 14 : 2.4, seconds)
           heat[index] = after
@@ -164,8 +176,23 @@ interface ArtPanelProps {
 /** A blue panel with moving artwork behind its content. The artwork is decoration only. */
 export function ArtPanel({ art, className = '', children }: ArtPanelProps) {
   const ref = useCanvas(art === 'pixels' ? createPixels : createGlyphs)
+
+  /* The card leans towards a mouse. The CSS does the moving. */
+  function lean(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return
+    const panel = event.currentTarget
+    const box = panel.getBoundingClientRect()
+    panel.style.setProperty('--lean-x', ((event.clientX - box.left) / box.width - 0.5).toFixed(3))
+    panel.style.setProperty('--lean-y', ((event.clientY - box.top) / box.height - 0.5).toFixed(3))
+  }
+
+  function settle(event: PointerEvent<HTMLDivElement>) {
+    event.currentTarget.style.removeProperty('--lean-x')
+    event.currentTarget.style.removeProperty('--lean-y')
+  }
+
   return (
-    <div className={`art-panel art-panel--${art} ${className}`}>
+    <div className={`art-panel art-panel--${art} ${className}`} onPointerMove={lean} onPointerLeave={settle}>
       <canvas ref={ref} className="art-panel__canvas" aria-hidden="true" />
       <div className="art-panel__content">{children}</div>
     </div>

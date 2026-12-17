@@ -75,5 +75,28 @@
     .button:hover .dotted-arrow {
       transform: translateX(3px);
     }
+
+    .button:hover .dotted-arrow rect {
+      animation: dot-run 420ms var(--ease-out) backwards;
+    }
+
+    .button:hover .dotted-arrow rect:nth-child(2) {
+      animation-delay: 50ms;
+    }
+
+    .button:hover .dotted-arrow rect:nth-child(3) {
+      animation-delay: 100ms;
+    }
+
+    .button:hover .dotted-arrow rect:nth-child(n + 4) {
+      animation-delay: 160ms;
+    }
+  }
+}
+
+@keyframes dot-run {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
   }
 }
