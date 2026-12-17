@@ -1,0 +1,180 @@
+"""Measure what OpenMinion really sends to Groq, before building on it.
+
+Run from the repository root inside the Codespace:
+    .venv/bin/python server/checks/probe.py builder --agent big
+
+It prints facts only: request sizes, the model Groq says it ran, tokens and
+what the tools received. It never prints headers, so the key is never shown.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+ROOT = Path(os.environ.get("ANCEPS_OM_ROOT", "/tmp/om"))
+CONFIG = str(ROOT / "agents.json")
+os.environ.setdefault("OPENMINION_HOME", str(ROOT / "home"))
+
+SPEC = (
+    "Members get 10% off their order. Orders of $50 or more get $5 off. "
+    "Discounts are rounded to the nearest cent. A customer who returns an item "
+    "within 30 days gets back what they paid for it."
+)
+
+calls: list[dict[str, Any]] = []
+_lock = threading.Lock()
+
+
+def _redact(text: str) -> str:
+    """Remove Groq organisation IDs before anything is printed (issue #1020)."""
+    return re.sub(r"org_[A-Za-z0-9]+", "org_[removed]", text)
+
+
+def _watch_http() -> None:
+    """Record every request OpenMinion makes, without its headers."""
+    original_sync = httpx.Client.send
+    original_async = httpx.AsyncClient.send
+
+    def note(request: httpx.Request, response: httpx.Response, started: float) -> None:
+        body = request.content or b""
+        entry: dict[str, Any] = {
+            "url": str(request.url).split("?")[0],
+            "request_bytes": len(body),
+            "status": response.status_code,
+            "seconds": round(time.monotonic() - started, 2),
+        }
+        try:
+            sent = json.loads(body)
+            entry["model_sent"] = sent.get("model")
+            entry["tools_sent"] = [t.get("function", {}).get("name") for t in sent.get("tools", [])]
+            entry["tool_choice"] = sent.get("tool_choice")
+            entry["messages"] = len(sent.get("messages", []))
+        except ValueError:
+            pass
+        try:
+            got = response.json()
+            entry["model_reported"] = got.get("model")
+            entry["usage"] = got.get("usage")
+            if response.status_code >= 400:
+                entry["error"] = _redact(json.dumps(got.get("error", got))[:600])
+        except (ValueError, httpx.ResponseNotRead):
+            entry["streamed"] = True
+        with _lock:
+            calls.append(entry)
+
+    def send_sync(self: httpx.Client, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        started = time.monotonic()
+        response = original_sync(self, request, **kwargs)
+        if "groq.com" in str(request.url):
+            response.read()
+            note(request, response, started)
+        return response
+
+    async def send_async(self: httpx.AsyncClient, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        started = time.monotonic()
+        response = await original_async(self, request, **kwargs)
+        if "groq.com" in str(request.url):
+            await response.aread()
+            note(request, response, started)
+        return response
+
+    httpx.Client.send = send_sync  # type: ignore[method-assign]
+    httpx.AsyncClient.send = send_async  # type: ignore[method-assign]
+
+
+_watch_http()
+
+from openminion import Agent, ProviderError, TurnTimeoutError, tool  # noqa: E402
+
+received: list[dict[str, Any]] = []
+
+
+@tool(idempotent=True)
+def read_task() -> str:
+    """Return the spec and the shape of the program to write."""
+    received.append({"tool": "read_task"})
+    return json.dumps(
+        {
+            "spec": SPEC,
+            "worked_example": "A non-member buys one $20 item and returns it after 5 days. They pay $20.00 and get $20.00 back.",
+            "write": "One JavaScript function solve(input) with no imports. Money is in whole cents.",
+            "input": {
+                "items": "list of {price: cents, quantity: number}",
+                "member": "true or false",
+                "returned": "index in items of the returned item",
+                "days": "days between buying and returning",
+            },
+            "output": {"paid_cents": "whole cents", "refund_cents": "whole cents"},
+        }
+    )
+
+
+@tool(idempotent=True)
+def submit_program(code: str, assumptions: str) -> str:
+    """Submit your finished program and, in plain words, each assumption you made."""
+    received.append({"tool": "submit_program", "code_chars": len(code), "assumptions": assumptions[:400], "code": code})
+    return json.dumps({"ok": True})
+
+
+def builder(agent_id: str, timeout: float) -> dict[str, Any]:
+    started = time.monotonic()
+    outcome: dict[str, Any] = {"agent": agent_id}
+    try:
+        with Agent(
+            config_path=CONFIG,
+            agent_id=agent_id,
+            instructions=(
+                "You write one small program from a spec. Call read_task, then call "
+                "submit_program once with the code and your assumptions. Do not ask questions."
+            ),
+            tools=[read_task, submit_program],
+            forced_tools=["read_task", "submit_program"],
+            session_id=f"probe-{agent_id}-{int(time.time())}",
+        ) as agent:
+            result = agent.run("Build the program now.", timeout_seconds=timeout)
+            outcome["text"] = _redact(str(result.text)[:300])
+            outcome["metadata_keys"] = sorted((result.metadata or {}).keys())
+            outcome["usage"] = (result.metadata or {}).get("usage")
+    except (ProviderError, TurnTimeoutError) as error:
+        outcome["error"] = _redact(f"{type(error).__name__}: {getattr(error, 'code', '')} {error}")[:600]
+    outcome["seconds"] = round(time.monotonic() - started, 1)
+    return outcome
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("check", choices=["builder"])
+    parser.add_argument("--agent", default="small")
+    parser.add_argument("--timeout", type=float, default=180)
+    parser.add_argument("--show-code", action="store_true")
+    args = parser.parse_args()
+
+    outcome = builder(args.agent, args.timeout)
+    report = {
+        "outcome": outcome,
+        "requests": calls,
+        "total_request_bytes": sum(c["request_bytes"] for c in calls),
+        "total_tokens": sum((c.get("usage") or {}).get("total_tokens", 0) for c in calls),
+        "tool_calls": [{k: v for k, v in r.items() if k != "code"} for r in received],
+    }
+    print(json.dumps(report, indent=1))
+    if args.show_code:
+        for r in received:
+            if r.get("code"):
+                print("----- program -----")
+                print(r["code"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
