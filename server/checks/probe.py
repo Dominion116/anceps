@@ -133,7 +133,7 @@ def submit_program(code: str, assumptions: str) -> str:
     return json.dumps({"ok": True})
 
 
-def builder(agent_id: str, timeout: float) -> dict[str, Any]:
+def builder(agent_id: str, timeout: float, inline: bool) -> dict[str, Any]:
     started = time.monotonic()
     outcome: dict[str, Any] = {"agent": agent_id}
     try:
@@ -141,14 +141,17 @@ def builder(agent_id: str, timeout: float) -> dict[str, Any]:
             config_path=CONFIG,
             agent_id=agent_id,
             instructions=(
-                "You write one small program from a spec. Call read_task, then call "
-                "submit_program once with the code and your assumptions. Do not ask questions."
+                "You write one small program from a spec. "
+                + ("The task is in the message. " if inline else "Call read_task to get the task. ")
+                + "Then call submit_program once with the code and your assumptions. Do not ask questions."
             ),
-            tools=[read_task, submit_program],
-            forced_tools=["read_task", "submit_program"],
+            tools=[submit_program] if inline else [read_task, submit_program],
+            forced_tools=["submit_program"] if inline else ["read_task", "submit_program"],
             session_id=f"probe-{agent_id}-{int(time.time())}",
         ) as agent:
-            result = agent.run("Build the program now.", timeout_seconds=timeout, approval_callback=note_approval)
+            message = ("Task:\n" + read_task() + "\n\nBuild the program now.") if inline else "Build the program now."
+            received.clear()
+            result = agent.run(message, timeout_seconds=timeout, approval_callback=note_approval)
             outcome["text"] = _redact(str(result.text)[:300])
             outcome["metadata_keys"] = sorted((result.metadata or {}).keys())
             outcome["usage"] = (result.metadata or {}).get("usage")
@@ -164,9 +167,10 @@ def main() -> int:
     parser.add_argument("--agent", default="small")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--show-code", action="store_true")
+    parser.add_argument("--inline", action="store_true", help="Put the task in the message instead of a tool")
     args = parser.parse_args()
 
-    outcome = builder(args.agent, args.timeout)
+    outcome = builder(args.agent, args.timeout, args.inline)
     report = {
         "outcome": outcome,
         "requests": calls,
