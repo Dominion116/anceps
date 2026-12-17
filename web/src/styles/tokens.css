@@ -1,0 +1,103 @@
+/* Every colour, size and timing in the app. Components use these names only. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces and ink */
+  --color-canvas: #ffffff;
+  --color-surface: #fafafa;
+  --color-surface-2: #f4f4f5;
+  --color-hairline: #ebebeb;
+  --color-hairline-strong: #d4d4d8;
+  --color-control-border: #8a8a8a;
+  --color-ink-strong: #111111;
+  --color-ink: #333333;
+  --color-ink-subtle: #6b6b6b;
+
+  /* Accent */
+  --color-primary: #0070e0;
+  --color-link: #005fc2;
+
+  /* Dark buttons and bands */
+  --color-inverse: #111111;
+  --color-inverse-hover: #2b2b2b;
+  --color-on-inverse: #ffffff;
+  --color-band: #000000;
+  --color-band-raised: #0f0f10;
+  --color-on-band: #ffffff;
+  --color-on-band-subtle: #a3a3a3;
+  --color-on-band-dim: #7d7d7d;
+  --color-band-hairline: rgb(255 255 255 / 0.16);
+  --color-band-line: rgb(255 255 255 / 0.34);
+  --color-band-focus: #7db6f7;
+
+  /* The two readings. Used only to tell one reading from another. */
+  --color-reading-a: #005fc2;
+  --color-reading-a-fill: #e6f0ff;
+  --color-reading-b: #c2410c;
+  --color-reading-b-fill: #fff1ea;
+
+  /* Artwork: one blue, light to dark */
+  --art-1: #0050c8;
+  --art-2: #0070e0;
+  --art-3: #3a8ff0;
+  --art-4: #6fabf6;
+  --art-5: #a3cbfa;
+  --art-6: #d3e6fd;
+  --art-glyph: rgb(255 255 255 / 0.42);
+  --art-frame: rgb(255 255 255 / 0.38);
+
+  /* Type */
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-hero: clamp(2.25rem, 1.65rem + 2.6vw, 3.75rem);
+  --text-section: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --text-title: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.8125rem;
+  --text-caption: 0.75rem;
+
+  /* Space: a 4px scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-section: clamp(72px, 9vw, 128px);
+
+  --frame-width: 1240px;
+  --frame-margin: clamp(0px, 2.5vw, 32px);
+  --frame-pad: clamp(16px, 3vw, 40px);
+  --measure: 640px;
+  --header-height: 64px;
+
+  /* Shape: square */
+  --radius-control: 2px;
+  --radius-panel: 6px;
+  --radius-frame: 12px;
+
+  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.06), 0 6px 6px -3px rgb(0 0 0 / 0.06), 0 24px 24px -12px rgb(0 0 0 / 0.1);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --dur-art: 600ms;
+
+  --layer-sticky: 20;
+  --layer-menu: 60;
+  --layer-skip: 80;
+}

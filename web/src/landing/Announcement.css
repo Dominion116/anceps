@@ -1,0 +1,27 @@
+.announcement {
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+  background: var(--color-band);
+}
+
+.announcement a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--color-on-band-subtle);
+  font-size: var(--text-label);
+  text-decoration: none;
+}
+
+.announcement strong {
+  color: var(--color-on-band);
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .announcement a:hover {
+    color: var(--color-on-band);
+  }
+}

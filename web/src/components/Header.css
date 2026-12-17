@@ -1,0 +1,200 @@
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
+  border-block-end: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+}
+
+.header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  max-width: calc(var(--frame-width) + 2 * var(--frame-margin));
+  height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: max(16px, var(--frame-margin));
+}
+
+.header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.header__nav {
+  flex: 1;
+}
+
+.header__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-subtle);
+  font-size: var(--text-small);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.header__link[aria-expanded='true'] {
+  color: var(--color-ink-strong);
+}
+
+.header__link[aria-expanded='true'] .header__chevron {
+  transform: rotate(180deg);
+}
+
+.header__project {
+  position: relative;
+}
+
+.header__dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: var(--layer-menu);
+  width: 272px;
+  padding: 4px;
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-menu);
+}
+
+.header__dropdown a {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-strong);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+.header__dropdown small {
+  color: var(--color-ink-subtle);
+  font-size: var(--text-caption);
+}
+
+.header__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.header__menu-button {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink-strong);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.header__bars {
+  width: 14px;
+  height: 8px;
+  border-block: 1.5px solid currentColor;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+@media (hover: hover) {
+  .header__link:hover {
+    color: var(--color-ink-strong);
+  }
+
+  .header__dropdown a:hover {
+    background: var(--color-surface-2);
+  }
+}
+
+@media (max-width: 959px) {
+  .header__nav,
+  .header__actions {
+    display: none;
+  }
+
+  .header__menu-button {
+    display: inline-flex;
+  }
+
+  .mobile-menu:not([hidden]) {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    z-index: var(--layer-menu);
+    display: block;
+    max-height: calc(100dvh - var(--header-height));
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-block-end: 1px solid var(--color-hairline);
+    background: var(--color-canvas);
+    box-shadow: var(--shadow-menu);
+  }
+
+  .mobile-menu li a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    border-block-end: 1px solid var(--color-hairline);
+    color: var(--color-ink-strong);
+    font-size: var(--text-body);
+    text-decoration: none;
+  }
+
+  .mobile-menu__group {
+    margin-block-start: var(--space-6);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-label);
+    font-weight: 500;
+  }
+
+  .mobile-menu__actions {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header__chevron {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .header__dropdown:not([hidden]),
+  .mobile-menu:not([hidden]) {
+    animation: menu-open var(--dur-base) var(--ease-out);
+    transform-origin: top left;
+  }
+}
+
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -1,0 +1,79 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.button--small {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: var(--text-label);
+}
+
+.button--filled {
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+.button--outline {
+  border-color: var(--color-hairline-strong);
+  background: var(--color-canvas);
+  color: var(--color-ink-strong);
+}
+
+.button--light {
+  background: var(--color-canvas);
+  color: var(--color-ink-strong);
+}
+
+.dotted-arrow {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .button--filled:hover {
+    background: var(--color-inverse-hover);
+  }
+
+  .button--outline:hover,
+  .button--light:hover {
+    background: var(--color-surface-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard),
+      scale 160ms var(--ease-out);
+  }
+
+  .button:active {
+    scale: 0.97;
+  }
+
+  .dotted-arrow {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .button:hover .dotted-arrow {
+      transform: translateX(3px);
+    }
+  }
+}
