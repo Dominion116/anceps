@@ -17,6 +17,7 @@ Read `PRD.md` in full before doing anything. It is the source of truth. Where th
 - Follows the owner's UI sample: light serif headings, square controls, dashed frame lines, black bands, blue pixel panels.
 - Colours and type come from the owner's design.md (kept outside this repo). The values in use are in `web/src/styles/tokens.css`. Components never contain raw colour values.
 - Images and illustrations are allowed, and some should react to the visitor.
+- No visible scroll bars. The landing page has rich motion on existing elements (`web/src/landing/useMotion.ts`), with no endless loops and none under reduced motion.
 - Text-only logo for now. On mobile, every navigation item is in a drop-down menu.
 - Still from the PRD: two reading colours used only for meaning, readings marked by letter and line style as well as colour, WCAG AA contrast, visible focus, reduced motion, works from 360 pixels wide.
 

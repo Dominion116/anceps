@@ -69,3 +69,10 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art-card {
+    transform: perspective(1200px) rotateX(calc(var(--lean-y, 0) * -7deg)) rotateY(calc(var(--lean-x, 0) * 9deg));
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+}

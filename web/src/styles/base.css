@@ -4,6 +4,15 @@
   box-sizing: border-box;
 }
 
+/* No visible scroll bars. Everything still scrolls by wheel, touch and keyboard. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-height) + 16px);
@@ -81,6 +90,11 @@ canvas {
 
 .on-band :focus-visible {
   outline-color: var(--color-band-focus);
+}
+
+/* Keeps sideways movement from widening the page */
+main {
+  overflow-x: clip;
 }
 
 main:focus {

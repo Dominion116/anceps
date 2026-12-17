@@ -9,8 +9,11 @@ import { Problem } from './Problem'
 import { Proof } from './Proof'
 import { Split } from './Split'
 import { Trust } from './Trust'
+import { useMotion } from './useMotion'
 
 export function Landing() {
+  useMotion()
+
   return (
     <Page banner={<Announcement />}>
       <Hero />

@@ -4,6 +4,8 @@ export interface Pointer {
   x: number
   y: number
   active: boolean
+  /** Where the panel is in the window: 0 as it enters at the bottom, 1 as it leaves at the top. */
+  travel: number
 }
 
 export interface Painter {
@@ -37,7 +39,7 @@ export function useCanvas(create: (stage: Stage) => Painter) {
     if (!canvas || !host || !context) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const pointer: Pointer = { x: 0, y: 0, active: false }
+    const pointer: Pointer = { x: 0, y: 0, active: false, travel: 0.5 }
     let painter: Painter | null = null
     let request = 0
     let last = 0
@@ -47,7 +49,7 @@ export function useCanvas(create: (stage: Stage) => Painter) {
       request = 0
       if (!painter) return
       if (reduced.matches) {
-        painter.frame(60, { x: 0, y: 0, active: false })
+        painter.frame(60, { x: 0, y: 0, active: false, travel: 0.5 })
         return
       }
       const seconds = last ? Math.min((now - last) / 1000, 0.05) : 0.016
@@ -64,6 +66,14 @@ export function useCanvas(create: (stage: Stage) => Painter) {
       const box = host.getBoundingClientRect()
       pointer.x = event.clientX - box.left
       pointer.y = event.clientY - box.top
+    }
+
+    const onScroll = () => {
+      if (reduced.matches) return
+      const box = host.getBoundingClientRect()
+      if (box.bottom < 0 || box.top > window.innerHeight) return
+      pointer.travel = (window.innerHeight - box.top) / (window.innerHeight + box.height)
+      wake()
     }
 
     const onMove = (event: PointerEvent) => {
@@ -99,10 +109,12 @@ export function useCanvas(create: (stage: Stage) => Painter) {
         token: (name) => styles.getPropertyValue(name).trim(),
       })
       first = false
+      onScroll()
       wake()
     })
 
     observer.observe(host)
+    window.addEventListener('scroll', onScroll, { passive: true })
     host.addEventListener('pointermove', onMove)
     host.addEventListener('pointerleave', onLeave)
     host.addEventListener('pointercancel', onLeave)
@@ -113,6 +125,7 @@ export function useCanvas(create: (stage: Stage) => Painter) {
       painter = null
       cancelAnimationFrame(request)
       observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
       host.removeEventListener('pointercancel', onLeave)
