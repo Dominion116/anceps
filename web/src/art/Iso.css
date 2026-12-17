@@ -1,0 +1,54 @@
+.iso {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+}
+
+.iso polygon {
+  fill: var(--color-band);
+  stroke: var(--color-band-line);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.iso__box--solid .iso__top {
+  fill: var(--art-4);
+}
+
+.iso__box--solid .iso__left {
+  fill: var(--art-2);
+}
+
+.iso__box--solid .iso__right {
+  fill: var(--art-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iso__box {
+    transition: transform var(--dur-art) var(--ease-out-expo);
+  }
+
+  [data-active='true'] .iso__lift-1 {
+    transform: translateY(-3px);
+  }
+
+  [data-active='true'] .iso__lift-2 {
+    transform: translateY(-11px);
+  }
+
+  [data-active='true'] .iso__lift-3 {
+    transform: translateY(-6px);
+  }
+
+  [data-active='true'] .iso__lift-4 {
+    transform: translateY(-15px);
+  }
+
+  [data-active='true'] .iso__rise {
+    transform: translateY(-12px);
+  }
+
+  [data-active='true'] .iso__sink {
+    transform: translateY(9px);
+  }
+}

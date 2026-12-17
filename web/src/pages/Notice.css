@@ -1,0 +1,20 @@
+.notice {
+  min-height: calc(100svh - var(--header-height));
+}
+
+.notice__card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 560px;
+  padding: clamp(24px, 5vw, 48px);
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+}
+
+.notice__card h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}

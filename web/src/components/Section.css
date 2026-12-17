@@ -1,0 +1,128 @@
+.section {
+  padding-inline: var(--frame-margin);
+  background: var(--color-canvas);
+}
+
+.section--surface {
+  background: var(--color-surface);
+}
+
+.section--band {
+  background: var(--color-band);
+  color: var(--color-on-band-subtle);
+}
+
+.section__frame {
+  position: relative;
+  max-width: var(--frame-width);
+  margin-inline: auto;
+  padding: var(--space-section) var(--frame-pad);
+  border-block-start: 1px dashed var(--color-hairline);
+  border-inline: 1px dashed var(--color-hairline);
+}
+
+.section--band .section__frame {
+  border-color: var(--color-band-hairline);
+}
+
+/* Small squares where the frame lines meet */
+.section__frame::before,
+.section__frame::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-hairline-strong);
+  background: var(--color-canvas);
+  pointer-events: none;
+}
+
+.section__frame::before {
+  inset-inline-start: -5px;
+}
+
+.section__frame::after {
+  inset-inline-end: -5px;
+}
+
+.section--band .section__frame::before,
+.section--band .section__frame::after {
+  display: none;
+}
+
+/* No room for the outer lines on a phone */
+@media (max-width: 639px) {
+  .section__frame {
+    border-inline: 0;
+  }
+
+  .section__frame::before,
+  .section__frame::after {
+    display: none;
+  }
+}
+
+.section-heading {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 800px;
+  margin-block-end: clamp(40px, 5vw, 64px);
+}
+
+.section-heading--centre {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-heading h2 {
+  font-size: var(--text-section);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.section-heading__quiet {
+  color: var(--color-ink-subtle);
+}
+
+.section-heading__intro {
+  max-width: var(--measure);
+  color: var(--color-ink-subtle);
+  text-wrap: pretty;
+}
+
+.section--band .section-heading h2 {
+  color: var(--color-on-band);
+}
+
+.section--band .section-heading__quiet {
+  color: var(--color-on-band-dim);
+}
+
+.section--band .section-heading__intro {
+  color: var(--color-on-band-subtle);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-strong);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.section--band .label {
+  color: var(--color-on-band);
+}
+
+.label__flag {
+  width: 12px;
+  height: 7px;
+  background-image: linear-gradient(90deg, var(--art-5) 33%, var(--art-3) 33% 66%, var(--art-2) 66%);
+  transform: skewY(-12deg);
+}

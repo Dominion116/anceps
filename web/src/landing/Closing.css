@@ -1,0 +1,21 @@
+.closing {
+  min-height: 380px;
+}
+
+.closing__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 640px;
+  padding: clamp(32px, 6vw, 64px) clamp(16px, 4vw, 48px);
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+  text-align: center;
+}
+
+.closing__card h2 {
+  font-size: var(--text-section);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}

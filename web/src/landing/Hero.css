@@ -1,0 +1,90 @@
+.hero.section__frame {
+  padding-block: clamp(48px, 6vw, 80px) var(--space-16);
+}
+
+.hero__copy {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+}
+
+.hero__copy h1 {
+  font-size: var(--text-hero);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hero__lead {
+  max-width: 600px;
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.hero__art {
+  min-height: clamp(380px, 40vw, 500px);
+  margin-block-start: var(--space-16);
+}
+
+.hero__spec {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.hero__spec-foot {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+
+.parts.section__frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-12);
+  padding-block: var(--space-10);
+}
+
+.parts__title {
+  color: var(--color-ink-subtle);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.parts__list {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+  color: var(--color-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 479px) {
+  .hero__actions {
+    display: grid;
+  }
+}
