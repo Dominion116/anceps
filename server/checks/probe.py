@@ -167,7 +167,23 @@ def main() -> int:
         "total_tokens": sum((c.get("usage") or {}).get("total_tokens", 0) for c in calls),
         "tool_calls": [{k: v for k, v in r.items() if k != "code"} for r in received],
     }
-    print(json.dumps(report, indent=1))
+    out = Path(f"/tmp/probe-{args.agent}-{int(time.time())}.json")
+    out.write_text(json.dumps(report, indent=1))
+    by_status: dict[str, int] = {}
+    for c in calls:
+        by_status[str(c["status"])] = by_status.get(str(c["status"]), 0) + 1
+    summary = {
+        "outcome": outcome,
+        "requests_by_status": by_status,
+        "request_bytes": [c["request_bytes"] for c in calls],
+        "tools_per_request": [c.get("tools_sent") for c in calls],
+        "models_reported": sorted({c["model_reported"] for c in calls if c.get("model_reported")}),
+        "total_tokens": report["total_tokens"],
+        "tool_calls": report["tool_calls"],
+        "errors": sorted({c["error"][:160] for c in calls if c.get("error") and c["status"] != 429}),
+        "full_report": str(out),
+    }
+    print(json.dumps(summary, indent=1))
     if args.show_code:
         for r in received:
             if r.get("code"):
