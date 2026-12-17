@@ -36,6 +36,14 @@
   --color-reading-b: #c2410c;
   --color-reading-b-fill: #fff1ea;
 
+  /* States */
+  --color-success-fill: #caface;
+  --color-on-success: #0e7a2f;
+  --color-warning-fill: #fff1d6;
+  --color-on-warning: #8a4b00;
+  --color-danger-fill: #ffe8e6;
+  --color-on-danger: #b42318;
+
   /* Artwork: one blue, light to dark */
   --art-1: #0050c8;
   --art-2: #0070e0;

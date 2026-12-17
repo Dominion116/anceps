@@ -1,6 +1,7 @@
 import { ArtCard, ArtPanel } from '../art/ArtPanel'
 import { ButtonLink } from '../components/ButtonLink'
 import { Section } from '../components/Section'
+import { REPLAY_LABEL } from '../links'
 import { DEMO_SPEC } from './spec'
 import './Hero.css'
 
@@ -17,7 +18,7 @@ export function Hero() {
             finds the sentence responsible and helps you fix it.
           </p>
           <div className="hero__actions">
-            <ButtonLink to="/replay">Watch a real run</ButtonLink>
+            <ButtonLink to="/replay">{REPLAY_LABEL}</ButtonLink>
             <ButtonLink to="/new" kind="filled" arrow>
               Test a spec
             </ButtonLink>
