@@ -97,9 +97,16 @@ _watch_http()
 from openminion import Agent, ProviderError, TurnTimeoutError, tool  # noqa: E402
 
 received: list[dict[str, Any]] = []
+approvals: list[dict[str, Any]] = []
 
 
-@tool(idempotent=True)
+def note_approval(tool_name: str, args: dict[str, Any], approval_id: str) -> bool:
+    """Record that OpenMinion asked before running a tool, and allow only our own read tools."""
+    approvals.append({"tool": tool_name, "approval_id": approval_id})
+    return tool_name in {"read_task", "submit_program"}
+
+
+@tool(min_scope="READ_ONLY", idempotent=True)
 def read_task() -> str:
     """Return the spec and the shape of the program to write."""
     received.append({"tool": "read_task"})
@@ -119,7 +126,7 @@ def read_task() -> str:
     )
 
 
-@tool(idempotent=True)
+@tool(min_scope="READ_ONLY", idempotent=True)
 def submit_program(code: str, assumptions: str) -> str:
     """Submit your finished program and, in plain words, each assumption you made."""
     received.append({"tool": "submit_program", "code_chars": len(code), "assumptions": assumptions[:400], "code": code})
@@ -141,7 +148,7 @@ def builder(agent_id: str, timeout: float) -> dict[str, Any]:
             forced_tools=["read_task", "submit_program"],
             session_id=f"probe-{agent_id}-{int(time.time())}",
         ) as agent:
-            result = agent.run("Build the program now.", timeout_seconds=timeout)
+            result = agent.run("Build the program now.", timeout_seconds=timeout, approval_callback=note_approval)
             outcome["text"] = _redact(str(result.text)[:300])
             outcome["metadata_keys"] = sorted((result.metadata or {}).keys())
             outcome["usage"] = (result.metadata or {}).get("usage")
@@ -180,6 +187,8 @@ def main() -> int:
         "models_reported": sorted({c["model_reported"] for c in calls if c.get("model_reported")}),
         "total_tokens": report["total_tokens"],
         "tool_calls": report["tool_calls"],
+        "approvals_asked": approvals,
+        "final_text": outcome.get("text", "")[:200],
         "errors": sorted({c["error"][:160] for c in calls if c.get("error") and c["status"] != 429}),
         "full_report": str(out),
     }
