@@ -12,7 +12,7 @@ Two good developers can read the same spec and build different things. Anceps ma
 
 ## Status
 
-Work in progress for Cortensor Hackathon #5. The landing page comes first. No real run has finished yet, so there are no results to show. See [PRD.md](PRD.md) for the full plan.
+Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.app](https://ancepss.vercel.app) and currently runs on sample data written by hand, labelled as such. No real run has finished yet, so there are no results to show. See [PRD.md](PRD.md) for the full plan.
 
 ## What it is built on
 

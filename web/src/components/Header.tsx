@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CLARIFYGPT_URL, OPENMINION_URL, PLAN_URL, SOURCE_URL } from '../links'
+import { CLARIFYGPT_URL, OPENMINION_URL, PLAN_URL, REPLAY_LABEL, SOURCE_URL } from '../links'
 import { ButtonLink } from './ButtonLink'
 import { useDisclosure } from './useDisclosure'
 import './Header.css'
@@ -68,7 +68,7 @@ export function Header() {
 
         <div className="header__actions">
           <ButtonLink to="/replay" size="small">
-            Watch a real run
+            {REPLAY_LABEL}
           </ButtonLink>
           <ButtonLink to="/new" size="small" kind="filled">
             Test a spec
@@ -110,7 +110,7 @@ export function Header() {
         </ul>
         <div className="mobile-menu__actions">
           <ButtonLink to="/replay" onClick={menu.close}>
-            Watch a real run
+            {REPLAY_LABEL}
           </ButtonLink>
           <ButtonLink to="/new" kind="filled" onClick={menu.close}>
             Test a spec

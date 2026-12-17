@@ -6,6 +6,7 @@ import '@fontsource-variable/inter/opsz.css'
 import '@fontsource-variable/geist-mono/index.css'
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/app.css'
 import { App } from './App'
 
 const root = document.getElementById('root')

@@ -1,7 +1,11 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { Landing } from './landing/Landing'
+import { NewTest } from './pages/NewTest'
 import { Notice } from './pages/Notice'
+import { Replay } from './pages/Replay'
+import { Report } from './pages/Report'
+import { Run } from './pages/Run'
 
 /** Go to the #section in the address, or to the top of a new page. */
 function ScrollToHash() {
@@ -22,22 +26,10 @@ export function App() {
       <ScrollToHash />
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route
-          path="/new"
-          element={
-            <Notice title="Testing a spec is not ready yet">
-              This screen is the next part of the build. Until then, the landing page explains how a test works.
-            </Notice>
-          }
-        />
-        <Route
-          path="/replay"
-          element={
-            <Notice title="There is no real run to watch yet">
-              A recording appears here after the first full run with real models. We will not show a made-up one.
-            </Notice>
-          }
-        />
+        <Route path="/new" element={<NewTest />} />
+        <Route path="/run/:id" element={<Run />} />
+        <Route path="/run/:id/report" element={<Report />} />
+        <Route path="/replay" element={<Replay />} />
         <Route
           path="*"
           element={<Notice title="This page does not exist">Check the address, or go back to the start.</Notice>}
