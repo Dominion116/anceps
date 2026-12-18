@@ -5,6 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 
+class NoAnswer(Exception):
+    """Nobody answered in time. The run gives up its place and can be resumed."""
+
+
+class Stopped(Exception):
+    """The run was deleted, so work on it stops without saving anything."""
+
+
 class Decisions:
     """The questions a run puts to the person. Subclasses answer them."""
 

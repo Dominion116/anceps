@@ -36,7 +36,7 @@ class Store:
                   run TEXT NOT NULL, role TEXT NOT NULL, model TEXT NOT NULL,
                   requests INTEGER, tokens INTEGER, seconds REAL
                 );
-                CREATE TABLE IF NOT EXISTS shared_runs (day TEXT PRIMARY KEY, run TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS shared_runs (day TEXT NOT NULL, run TEXT NOT NULL PRIMARY KEY);
                 """
             )
             self._db.commit()
@@ -73,9 +73,11 @@ class Store:
     def event(self, run_id: str, at_ms: int, type: str, data: dict[str, Any]) -> dict[str, Any]:
         """Append one event and return it as the screens expect it."""
         with self._lock:
+            text = self._clean(data)
+            if self._db.execute("SELECT 1 FROM runs WHERE id=?", (run_id,)).fetchone() is None:
+                return {"number": 0, "at": at_ms, "type": type, "data": json.loads(text)}  # a deleted run stays deleted
             row = self._db.execute("SELECT COALESCE(MAX(number), 0) FROM events WHERE run=?", (run_id,)).fetchone()
             number = int(row[0]) + 1
-            text = self._clean(data)
             self._db.execute(
                 "INSERT INTO events (run, number, at, type, data) VALUES (?, ?, ?, ?, ?)",
                 (run_id, number, at_ms, type, text),
@@ -92,6 +94,8 @@ class Store:
 
     def add_usage(self, run_id: str, role: str, model: str, requests: int | None, tokens: int | None, seconds: float) -> None:
         with self._lock:
+            if self._db.execute("SELECT 1 FROM runs WHERE id=?", (run_id,)).fetchone() is None:
+                return
             self._db.execute(
                 "INSERT INTO usage (run, role, model, requests, tokens, seconds) VALUES (?, ?, ?, ?, ?, ?)",
                 (run_id, role, model, requests, tokens, seconds),
@@ -105,12 +109,35 @@ class Store:
             ).fetchall()
         return [{"role": r, "model": m, "requests": q, "tokens": t, "seconds": s} for r, m, q, t, s in rows]
 
-    def claim_shared_run(self, day: str, run_id: str) -> bool:
-        """The public app allows one shared run a day. True only for the first claim of a day."""
+    def delete_run(self, run_id: str) -> None:
+        """Remove a run and everything stored for it. The shared-run claim for the day stays, so deleting does not buy a second run."""
         with self._lock:
-            cursor = self._db.execute("INSERT OR IGNORE INTO shared_runs (day, run) VALUES (?, ?)", (day, run_id))
+            for table, column in (("events", "run"), ("usage", "run"), ("runs", "id")):
+                self._db.execute(f"DELETE FROM {table} WHERE {column}=?", (run_id,))
             self._db.commit()
-            return cursor.rowcount == 1
+
+    def purge_older_than(self, days: float, now: float | None = None) -> int:
+        """Delete runs created more than this many days ago. Returns how many."""
+        cutoff = (now if now is not None else time.time()) - days * 86400
+        with self._lock:
+            old = [row[0] for row in self._db.execute("SELECT id FROM runs WHERE created < ?", (cutoff,)).fetchall()]
+        for run_id in old:
+            self.delete_run(run_id)
+        return len(old)
+
+    def run_exists(self, run_id: str) -> bool:
+        with self._lock:
+            return self._db.execute("SELECT 1 FROM runs WHERE id=?", (run_id,)).fetchone() is not None
+
+    def claim_shared_run(self, day: str, run_id: str, per_day: int = 1) -> bool:
+        """The public app allows a set number of shared runs a day. True while there is one left."""
+        with self._lock:
+            used = self._db.execute("SELECT COUNT(*) FROM shared_runs WHERE day=?", (day,)).fetchone()[0]
+            if used >= per_day:
+                return False
+            self._db.execute("INSERT INTO shared_runs (day, run) VALUES (?, ?)", (day, run_id))
+            self._db.commit()
+            return True
 
     def close(self) -> None:
         with self._lock:
