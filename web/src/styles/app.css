@@ -53,6 +53,8 @@
 
 .field [aria-invalid='true'] {
   border-color: var(--color-on-danger);
+  box-shadow: inset 0 0 0 1px var(--color-on-danger);
+  background: var(--color-danger-fill);
 }
 
 .field__hint {
@@ -65,9 +67,28 @@
 }
 
 .field__problem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   color: var(--color-on-danger);
   font-size: var(--text-small);
   font-weight: 500;
+}
+
+/* A square mark as well as the colour, so an error never depends on colour alone */
+.field__problem::before {
+  content: '!';
+  content: '!' / '';
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: var(--color-on-danger);
+  color: var(--color-on-inverse);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .select {

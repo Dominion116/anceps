@@ -110,20 +110,37 @@ function ChoiceForm({ split, onAction }: { split: Split; onAction: (action: Acti
               type="radio"
               name="reading"
               checked={picked === group.letter}
-              onChange={() => setPicked(group.letter)}
+              onChange={() => {
+                setPicked(group.letter)
+                setProblem(null)
+              }}
             />
             <Answer group={group} />
           </label>
         ))}
         <label className="split-option split-option--own">
-          <input type="radio" name="reading" checked={picked === OWN} onChange={() => setPicked(OWN)} />
+          <input type="radio" name="reading" checked={picked === OWN} onChange={() => {
+              setPicked(OWN)
+              setProblem(null)
+            }} />
           <span>Neither. I will write it myself.</span>
         </label>
       </fieldset>
       {picked === OWN ? (
         <div className="field">
           <label htmlFor="own-words">The full sentence to use instead</label>
-          <textarea id="own-words" rows={3} maxLength={400} value={words} onChange={(event) => setWords(event.target.value)} />
+          <textarea
+            id="own-words"
+            rows={3}
+            maxLength={400}
+            value={words}
+            aria-invalid={problem !== null && picked === OWN && !words.trim()}
+            aria-describedby={problem ? 'choice-problem' : undefined}
+            onChange={(event) => {
+              setWords(event.target.value)
+              setProblem(null)
+            }}
+          />
         </div>
       ) : null}
       {problem ? (

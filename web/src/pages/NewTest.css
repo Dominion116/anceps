@@ -132,3 +132,8 @@
     display: grid;
   }
 }
+
+.new-test__count--over {
+  color: var(--color-on-danger);
+  font-weight: 500;
+}

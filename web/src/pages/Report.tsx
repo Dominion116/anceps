@@ -4,6 +4,7 @@ import { configured } from '../api/client'
 import { useRunOnce } from '../api/useLiveRun'
 import { ButtonLink } from '../components/ButtonLink'
 import { Page } from '../components/Page'
+import { SkeletonReport } from '../components/Skeleton'
 import { Answer, LiveNote, SampleNote, StatusBadge } from '../run/parts'
 import { SpecText } from '../run/SpecText'
 import { readRun, splitStatus } from '../run/state'
@@ -56,7 +57,12 @@ function LoadedReport({ id, token }: { id: string; token: string }) {
     <Page>
       <div className="app-page app-page--narrow report">
         <LiveNote>These results come from real Claude models, working on your spec.</LiveNote>
-        {status === 'loading' ? <p role="status">Loading the report.</p> : null}
+        {status === 'loading' ? (
+          <div role="status" aria-busy="true">
+            <p className="visually-hidden">Loading the report.</p>
+            <SkeletonReport />
+          </div>
+        ) : null}
         {status === 'unreachable' ? (
           <p role="alert">The server did not answer. It may be waking up. Reload this page in a minute.</p>
         ) : null}

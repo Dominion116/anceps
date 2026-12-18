@@ -5,6 +5,7 @@ import { answerFor } from '../api/events'
 import { useLiveRun } from '../api/useLiveRun'
 import { ButtonLink } from '../components/ButtonLink'
 import { Page } from '../components/Page'
+import { SkeletonWorkbench } from '../components/Skeleton'
 import { LiveNote } from '../run/parts'
 import { readRun } from '../run/state'
 import type { RunState } from '../run/state'
@@ -55,12 +56,11 @@ function Following({ id, token }: { id: string; token: string }) {
       <Page>
         <div className="app-page app-page--narrow">
           <LiveNote>Real Claude models are working on this run.</LiveNote>
-          <div className="framing" role="status">
+          <div className="framing" role="status" aria-busy="true">
             <h1>{live.link === 'waking' ? 'Waking the server' : 'Connecting to your run'}</h1>
-            <p>
-              {live.link === 'waking' ? WAKING_TEXT : 'This should take a moment. Keep this page open.'}
-            </p>
+            <p>{live.link === 'waking' ? WAKING_TEXT : 'This should take a moment. Keep this page open.'}</p>
           </div>
+          <SkeletonWorkbench />
         </div>
       </Page>
     )

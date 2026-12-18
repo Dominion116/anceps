@@ -88,3 +88,27 @@
     display: grid;
   }
 }
+
+/* On a phone the main buttons come straight after the heading, so they show without scrolling. */
+@media (max-width: 719px) {
+  .hero.section__frame {
+    padding-block-start: var(--space-8);
+  }
+
+  .hero__copy {
+    gap: var(--space-5);
+  }
+
+  .hero__actions {
+    order: 1;
+    margin-block-start: 0;
+  }
+
+  .hero__lead {
+    order: 2;
+  }
+
+  .hero__art {
+    margin-block-start: var(--space-10);
+  }
+}
