@@ -8,7 +8,7 @@ import { readRun } from '../run/state'
 import { useSampleRun } from '../run/useSampleRun'
 import { Workbench } from '../run/Workbench'
 import type { NewEvent } from '../types'
-import { Notice } from './Notice'
+import { LiveRun } from './LiveRun'
 
 /** Things that can interrupt a real run, so each screen can be seen before real runs exist. */
 const INTERRUPTIONS: { name: string; event: NewEvent }[] = [
@@ -54,13 +54,7 @@ const INTERRUPTIONS: { name: string; event: NewEvent }[] = [
 
 export function Run() {
   const { id } = useParams()
-  if (id !== 'sample') {
-    return (
-      <Notice title="We cannot find that run">
-        Runs on real models are not open yet, so there is nothing at this address. You can try the sample run instead.
-      </Notice>
-    )
-  }
+  if (id !== 'sample') return <LiveRun id={id ?? ''} />
   return <SampleRun />
 }
 

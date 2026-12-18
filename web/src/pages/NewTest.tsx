@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { ApiError, startRun } from '../api/client'
+import { useLiveStatus } from '../api/useLiveStatus'
+import type { LiveStatus } from '../api/useLiveStatus'
 import { ButtonLink } from '../components/ButtonLink'
 import { Page } from '../components/Page'
 import { SampleNote } from '../run/parts'
@@ -16,6 +19,7 @@ type Stage = 'write' | 'framing' | 'confirm'
 
 export function NewTest() {
   const navigate = useNavigate()
+  const live = useLiveStatus()
   const [stage, setStage] = useState<Stage>('write')
   const [spec, setSpec] = useState('')
   const [examples, setExamples] = useState([''])
@@ -26,6 +30,20 @@ export function NewTest() {
     const timer = setTimeout(() => setStage('confirm'), 1600)
     return () => clearTimeout(timer)
   }, [stage])
+
+  /** Starts a real run. Returns what went wrong, in plain words, or null. */
+  async function startLive(text: string, written: string[]): Promise<string | null> {
+    try {
+      const { id, token } = await startRun(
+        text.trim(),
+        written.map((example) => example.trim()).filter(Boolean),
+      )
+      void navigate(`/run/${id}#${token}`)
+      return null
+    } catch (error) {
+      return error instanceof ApiError ? error.message : 'The run could not be started. Try again.'
+    }
+  }
 
   function build() {
     startSampleRun(fields)
@@ -41,6 +59,8 @@ export function NewTest() {
             examples={examples}
             onSpec={setSpec}
             onExamples={setExamples}
+            live={live}
+            onLive={startLive}
             onNext={() => setStage('framing')}
           />
         ) : null}
@@ -63,13 +83,17 @@ interface WriteSpecProps {
   examples: string[]
   onSpec: (spec: string) => void
   onExamples: (examples: string[]) => void
+  live: LiveStatus
+  onLive: (spec: string, examples: string[]) => Promise<string | null>
   onNext: () => void
 }
 
 type Problem = { field: 'spec' | 'examples' | 'way'; text: string }
 
-function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProps) {
+function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }: WriteSpecProps) {
   const [problem, setProblem] = useState<Problem | null>(null)
+  const [way, setWay] = useState<'sample' | 'live'>('sample')
+  const [busy, setBusy] = useState(false)
   const specBox = useRef<HTMLTextAreaElement>(null)
   const exampleBox = useRef<HTMLTextAreaElement>(null)
   const words = spec.trim() ? spec.trim().split(/\s+/).length : 0
@@ -80,7 +104,7 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
     setProblem(null)
   }
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
     if (words === 0) {
       setProblem({ field: 'spec', text: 'Paste your spec, or load the demo spec.' })
@@ -94,10 +118,21 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
       setProblem({ field: 'examples', text: 'Add one worked example. It is how we spot a broken program.' })
       return exampleBox.current?.focus()
     }
+    if (way === 'live') {
+      setProblem(null)
+      setBusy(true)
+      const text = await onLive(spec, examples)
+      setBusy(false)
+      if (text) setProblem({ field: 'way', text })
+      return
+    }
     if (spec.trim() !== SAMPLE_SPEC) {
       setProblem({
         field: 'way',
-        text: 'The sample run only works with the demo spec as written. Your own spec needs a live run, and those are not open yet.',
+        text:
+          live === 'open'
+            ? 'The sample run only works with the demo spec as written. Choose “Our shared run” to test your own spec.'
+            : 'The sample run only works with the demo spec as written. Your own spec needs a live run, and those are not open yet.',
       })
       return
     }
@@ -105,7 +140,7 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
   }
 
   return (
-    <form className="new-test" onSubmit={submit} noValidate>
+    <form className="new-test" onSubmit={(event) => void submit(event)} noValidate>
       <div>
         <h1>Test a spec</h1>
         <p>Use rules that turn one input into one output, such as prices, limits or eligibility.</p>
@@ -125,7 +160,10 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
         />
         {problem?.field === 'spec' ? <FieldProblem id="spec-problem" text={problem.text} /> : null}
         <div id="spec-hint" className="field__hint">
-          <span>In a live run, specs are sent to Anthropic's Claude models. Do not paste anything confidential.</span>
+          <span>
+            In a live run, specs are sent to Anthropic's Claude models. Do not paste anything confidential.{' '}
+            <Link to="/privacy">Privacy</Link>
+          </span>
           <span className="new-test__count">
             {words} of {WORD_LIMIT} words
           </span>
@@ -179,7 +217,7 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
         <legend className="field__label">How to run it</legend>
         <div className="ways">
           <label className="way">
-            <input type="radio" name="way" defaultChecked />
+            <input type="radio" name="way" checked={way === 'sample'} onChange={() => setWay('sample')} />
             <span>
               <strong>Sample run</strong>
               Try every screen with the demo spec. The answers are written by hand. No key needed.
@@ -192,11 +230,17 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
               Not open yet. It will use your own Anthropic account.
             </span>
           </label>
-          <label className="way way--closed">
-            <input type="radio" name="way" disabled />
+          <label className={live === 'open' ? 'way' : 'way way--closed'}>
+            <input
+              type="radio"
+              name="way"
+              disabled={live !== 'open'}
+              checked={way === 'live'}
+              onChange={() => setWay('live')}
+            />
             <span>
               <strong>Our shared run</strong>
-              Not open yet. There will be one a day for everyone.
+              {liveText(live)}
             </span>
           </label>
         </div>
@@ -204,13 +248,26 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
       </fieldset>
 
       <div className="new-test__actions">
-        <button type="submit" className="button button--filled">
-          Find the fields
+        <button type="submit" className="button button--filled" disabled={busy}>
+          {busy ? 'Starting the run' : way === 'live' ? 'Start the live run' : 'Find the fields'}
         </button>
         <ButtonLink to="/replay">Watch the sample replay</ButtonLink>
       </div>
     </form>
   )
+}
+
+function liveText(live: LiveStatus): string {
+  switch (live) {
+    case 'open':
+      return 'Real Claude models, paid for by us. There is one a day for everyone, so it may already be taken. It takes a few minutes, and you answer the questions as they come.'
+    case 'checking':
+      return 'Checking whether it is open.'
+    case 'unreachable':
+      return 'The server did not answer. It may be waking up. Reload this page in a minute.'
+    default:
+      return 'Not open yet. There will be one a day for everyone.'
+  }
 }
 
 function FieldProblem({ id, text }: { id: string; text: string }) {

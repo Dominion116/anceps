@@ -1,0 +1,53 @@
+.live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--color-ink-strong);
+}
+
+.confirm h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.confirm h2:focus {
+  outline: none;
+}
+
+.confirm h3 {
+  margin-block: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.confirm ul {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.confirm li {
+  padding-block-end: var(--space-2);
+  border-block-end: 1px dashed var(--color-hairline-strong);
+  font-size: var(--text-small);
+}
+
+.confirm li span {
+  margin-inline-start: var(--space-2);
+  color: var(--color-ink-subtle);
+}
+
+.confirm li p {
+  margin-block-start: 2px;
+}
+
+.confirm .button {
+  justify-self: start;
+}

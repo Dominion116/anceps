@@ -65,8 +65,8 @@ export const OVERVIEW: Article = {
       head: ['Part', 'State'],
       rows: [
         ['The loop, from the terminal', 'Works. Real runs have finished. See [Command line](/docs/command-line).'],
-        ['The web app', 'Shows a hand-written sample run, labelled as a sample. It is not connected to the loop yet.'],
-        ['Live runs on the public site', 'Not open yet.'],
+        ['The web app', 'Shows a hand-written sample run, labelled as a sample. It is connected to the loop through the server, but live runs are switched off.'],
+        ['Live runs on the public site', 'Built, and not open yet. One a day for everyone, when they open.'],
         ['Your own API key on the site', 'Not open yet.'],
       ],
     },
