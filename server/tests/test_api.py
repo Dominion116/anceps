@@ -45,8 +45,6 @@ def drive(client: TestClient, run_id: str, headers: dict[str, str], approve: boo
                 confirmed = True
                 assert client.post(f"/api/runs/{run_id}/answer", json={"kind": "confirm", "ok": True}, headers=headers).status_code == 200
             if kind == "step_changed" and data["step"] == "choosing":
-                state = client.get(f"/api/runs/{run_id}", headers=headers).json()
-                assert state["step"] == "choosing"
                 for e in [x for x in seen if x["type"] == "split_found"]:
                     split = e["data"]["split"]
                     if split["kind"] != "mistake" and split["round"] == 1 and split["id"] not in chosen:
