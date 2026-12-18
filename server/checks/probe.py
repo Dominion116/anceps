@@ -97,6 +97,7 @@ _watch_http()
 from openminion import Agent, ProviderError, TurnTimeoutError, tool  # noqa: E402
 
 received: list[dict[str, Any]] = []
+finished = threading.Event()
 approvals: list[dict[str, Any]] = []
 
 
@@ -130,6 +131,7 @@ def read_task() -> str:
 def submit_program(code: str, assumptions: str) -> str:
     """Submit your finished program and, in plain words, each assumption you made."""
     received.append({"tool": "submit_program", "code_chars": len(code), "assumptions": assumptions[:400], "code": code})
+    finished.set()
     return json.dumps({"ok": True})
 
 
@@ -151,11 +153,11 @@ def builder(agent_id: str, timeout: float, inline: bool) -> dict[str, Any]:
         ) as agent:
             message = ("Task:\n" + read_task() + "\n\nBuild the program now.") if inline else "Build the program now."
             received.clear()
-            result = agent.run(message, timeout_seconds=timeout, approval_callback=note_approval)
+            result = agent.run(message, timeout_seconds=timeout, approval_callback=note_approval, cancel_event=finished)
             outcome["text"] = _redact(str(result.text)[:300])
             outcome["metadata_keys"] = sorted((result.metadata or {}).keys())
             outcome["usage"] = (result.metadata or {}).get("usage")
-    except (ProviderError, TurnTimeoutError) as error:
+    except Exception as error:  # noqa: BLE001 - a cancelled turn is expected once the tool has run
         outcome["error"] = _redact(f"{type(error).__name__}: {getattr(error, 'code', '')} {error}")[:600]
     outcome["seconds"] = round(time.monotonic() - started, 1)
     return outcome
