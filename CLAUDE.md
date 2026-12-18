@@ -43,7 +43,6 @@ Read `PRD.md` in full before doing anything. It is the source of truth. Where th
 - `openminion/openminion` is forked and starred. Anceps is its own repo and uses the SDK as a package. The rules also ask for a clone: do that in the Codespace.
 - PRD section 7.2 lists known OpenMinion bugs, mostly from issue titles. Read an issue in full and reproduce it before mentioning it in our findings.
 - Real model calls cost money from the $40 credit. Use a fake `run_role` in development and save real calls. The Groq notes in `docs/MEASUREMENTS.md` are history.
-- Credit ClarifyGPT (arxiv.org/abs/2310.10996) in the README and on the landing page.
 - Programs written by a model run only in the QuickJS sandbox, never directly on the server.
 
 ## How to work

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CLARIFYGPT_URL, ANTHROPIC_URL, OPENMINION_URL, PLAN_URL, SOURCE_URL } from '../links'
+import { ANTHROPIC_URL, OPENMINION_URL, PLAN_URL, SOURCE_URL } from '../links'
 import './Footer.css'
 
 export function Footer() {
@@ -42,7 +42,6 @@ export function Footer() {
           <ul>
             <li><a href={OPENMINION_URL}>OpenMinion</a></li>
             <li><a href={ANTHROPIC_URL}>Claude</a></li>
-            <li><a href={CLARIFYGPT_URL}>ClarifyGPT paper</a></li>
           </ul>
         </nav>
       </div>

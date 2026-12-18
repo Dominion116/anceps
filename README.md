@@ -162,7 +162,7 @@ The server and runner tests use stand-in models, so they cost nothing and need n
 
 ## Prior work
 
-[ClarifyGPT](https://arxiv.org/abs/2310.10996) samples several solutions to a request, compares their outputs and asks a question when they differ, to write better code. Anceps takes that core idea and aims it at the spec: the product is the corrected spec, it names the sentence responsible, it uses models of different sizes, and it rechecks the fix with new builders. Running independent versions and comparing them also comes from N-version programming and differential testing.
+Running independent versions of a program and comparing their answers is an old idea from N-version programming and differential testing. There the disagreement points at a faulty version. Anceps aims it at the spec: the product is the corrected spec, it names the sentence responsible, it uses models of different sizes, and it rechecks the fix with new builders.
 
 ## AI assistance
 

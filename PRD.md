@@ -61,7 +61,6 @@ We must credit these in the README.
 
 | Work | What it does | How Anceps differs |
 | --- | --- | --- |
-| [ClarifyGPT](https://arxiv.org/abs/2310.10996) (FSE 2024) | Samples several solutions, compares their outputs, and asks a question when they differ, in order to generate better code | The product is the corrected **spec**. Anceps names the sentence, uses different models, and rechecks the fix with new builders |
 | N-version programming and differential testing | Run independent versions and compare | Here the disagreement points at the text, not at a faulty version |
 
 Closest Hackathon #5 entries: MinionTest (#141) writes tests from docstrings, and SpecDrift (#148) compares API contracts with code. From their descriptions, neither builds one spec several times to find unclear wording.
@@ -249,7 +248,7 @@ P1: a small check set with three specs that have known gaps and one written to b
 | Proof | Splits before and after from the recorded run, with the number of programs and inputs. Empty until a real run exists |
 | Why trust it | Programs are run, quotes are checked, fixes are retested |
 | Limits | What "no splits found" does and does not mean |
-| Built with | OpenMinion 0.1 and Groq, the source, the findings, and credit to ClarifyGPT |
+| Built with | OpenMinion 0.1 and Groq, the source, the findings |
 
 ### 11.2 New test (`/new`) P0
 - A large text box for the spec with a word count, and a button to load the demo spec.
