@@ -55,7 +55,7 @@ export const OVERVIEW: Article = {
       type: 'note',
       tone: 'note',
       title: 'Where Anceps comes from',
-      text: 'The core idea, sample several solutions, compare their outputs and ask a question when they differ, comes from [ClarifyGPT](https://arxiv.org/abs/2310.10996). There the question helps write better code. Here the product is the corrected spec. Running independent versions and comparing them is also an old idea from N-version programming and differential testing.',
+      text: 'The core idea, compare what independent programs do and look at where they differ, is an old one from N-version programming and differential testing. There the disagreement points at a faulty version. Here it points at the spec: the product is the corrected spec, Anceps names the sentence responsible, it uses models of different sizes, and it rechecks the fix with new builders.',
     },
 
     { type: 'h2', id: 'what-works-today', text: 'What works today' },

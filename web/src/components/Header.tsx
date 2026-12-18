@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CLARIFYGPT_URL, OPENMINION_URL, PLAN_URL, REPLAY_LABEL, SOURCE_URL } from '../links'
+import { OPENMINION_URL, PLAN_URL, REPLAY_LABEL, SOURCE_URL } from '../links'
 import { ButtonLink } from './ButtonLink'
 import { useDisclosure } from './useDisclosure'
 import './Header.css'
@@ -16,7 +16,6 @@ const PROJECT = [
   { label: 'Source code', note: 'The public repository', href: SOURCE_URL },
   { label: 'Full plan', note: 'What we are building, and why', href: PLAN_URL },
   { label: 'OpenMinion', note: 'The agent runtime we use', href: OPENMINION_URL },
-  { label: 'ClarifyGPT paper', note: 'Earlier work with a similar idea', href: CLARIFYGPT_URL },
 ]
 
 export function Header() {

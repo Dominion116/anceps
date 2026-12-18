@@ -1,5 +1,5 @@
 import { Section, SectionHeading } from '../components/Section'
-import { CLARIFYGPT_URL, ANTHROPIC_URL, OPENMINION_URL, SOURCE_URL } from '../links'
+import { ANTHROPIC_URL, OPENMINION_URL, SOURCE_URL } from '../links'
 import './BuiltWith.css'
 
 const ITEMS = [
@@ -14,12 +14,6 @@ const ITEMS = [
     text: 'Three Anthropic models do the work: Claude Sonnet 5.5, Claude Haiku 5.5 and Claude Haiku 4.5.',
     link: 'Read about Claude',
     href: ANTHROPIC_URL,
-  },
-  {
-    name: 'ClarifyGPT',
-    text: 'Earlier research that also compared several solutions and asked a question when they differed. It used the answer to write better code. We use it to write a better spec.',
-    link: 'Read the ClarifyGPT paper',
-    href: CLARIFYGPT_URL,
   },
   {
     name: 'Source and findings',
