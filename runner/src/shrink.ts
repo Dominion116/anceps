@@ -46,7 +46,13 @@ function neighbours(schema: Schema, value: unknown): unknown[] {
       if (typeof value !== 'object' || value === null) return []
       const record = value as Record<string, unknown>
       const out: unknown[] = []
-      for (const [name, sub] of Object.entries(schema.fields)) {
+      /* Lists first, then small numbers before big ones: a quantity of 3 should drop before a price of 8000. */
+      const rank = (name: string): number => {
+        const current = record[name]
+        return Array.isArray(current) ? -1 : typeof current === 'number' ? current : Number.MAX_SAFE_INTEGER
+      }
+      const entries = Object.entries(schema.fields).sort(([x], [y]) => rank(x) - rank(y))
+      for (const [name, sub] of entries) {
         const current = record[name]
         if (sub.type === 'array' && Array.isArray(current)) {
           /* Removing an item also has to move the positions that point into the list. */
