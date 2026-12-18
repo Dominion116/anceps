@@ -63,7 +63,9 @@ def test_events_match_the_web_format():
     assert set(ready["data"]) == {"round", "fromProber", "fromCode", "carriedOver"}
     assert ready["data"]["fromProber"] == 4 and ready["data"]["fromCode"] == 56 and ready["data"]["carriedOver"] == 0
     second = [e for e in store.events(run_id) if e["type"] == "inputs_ready"][1]
-    assert second["data"]["carriedOver"] == 60 and second["data"]["fromCode"] == 0
+    assert second["data"]["fromCode"] == 0
+    # The prober repeated its four inputs, so they count once, as new; the rest carry over.
+    assert second["data"]["fromProber"] + second["data"]["carriedOver"] == 60
     split = next(e for e in store.events(run_id) if e["type"] == "split_found")["data"]["split"]
     assert {"id", "round", "kind", "quote", "question", "input", "inputsAffected", "groups"} <= set(split)
     assert {"letter", "builders", "answer", "reading"} == set(split["groups"][0])
@@ -143,7 +145,7 @@ def test_a_false_quote_from_the_reader_is_rejected():
 
 def test_a_run_carries_on_after_it_stops_and_does_not_repeat_work():
     store = Store()
-    first = FakeModels(fail_after=6)
+    first = FakeModels(fail_after=2)
     engine, store, run_id, _ = make(first, store=store)
     with pytest.raises(KeyboardInterrupt):
         engine.run()

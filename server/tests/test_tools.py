@@ -58,7 +58,9 @@ def test_inputs_and_contracts_are_checked_by_the_runner():
     sink3 = tools.Sink()
     (contract,), _ = tools.build_tools("contract", sink3, {})
     assert call(contract, contract_json=json.dumps(CONTRACT))["ok"] is True
-    assert call(contract, contract_json="not json")["ok"] is False
+    fresh = tools.Sink()
+    (contract2,), _ = tools.build_tools("contract", fresh, {})
+    assert call(contract2, contract_json="not json")["ok"] is False and fresh.value is None
 
 
 def test_edit_wording_is_checked_before_the_owner_is_asked():
