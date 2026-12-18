@@ -135,6 +135,52 @@ def submit_program(code: str, assumptions: str) -> str:
     return json.dumps({"ok": True})
 
 
+edits_applied: list[str] = []
+
+
+@tool(dangerous=True)
+def propose_edit(before: str, after: str) -> str:
+    """Replace one sentence of the spec with clearer wording. Needs the owner's approval."""
+    edits_applied.append(after[:200])
+    finished.set()
+    return json.dumps({"ok": True})
+
+
+def approval(agent_id: str, allow: bool, timeout: float) -> dict[str, Any]:
+    """Does a dangerous tool stop for approval, and does a refusal keep it from running?"""
+    asked: list[dict[str, Any]] = []
+
+    def decide(tool_name: str, args: dict[str, Any], approval_id: str) -> bool:
+        asked.append({"tool": tool_name, "args_seen": sorted(args)})
+        return allow
+
+    started = time.monotonic()
+    outcome: dict[str, Any] = {"agent": agent_id, "allow": allow}
+    try:
+        with Agent(
+            config_path=CONFIG,
+            agent_id=agent_id,
+            instructions="You improve one sentence of a spec. Call propose_edit once. Do not ask questions.",
+            tools=[propose_edit],
+            forced_tools=["propose_edit"],
+            session_id=f"approval-{agent_id}-{int(time.time())}",
+        ) as agent:
+            result = agent.run(
+                "Sentence: \"A customer who returns an item within 30 days gets back what they paid for it.\" "
+                "The owner says day 30 counts. Propose new wording.",
+                timeout_seconds=timeout,
+                approval_callback=decide,
+                cancel_event=finished,
+            )
+            outcome["text"] = _redact(str(result.text)[:200])
+    except Exception as error:  # noqa: BLE001
+        outcome["error"] = _redact(f"{type(error).__name__}: {error}")[:300]
+    outcome["approval_asked"] = asked
+    outcome["tool_ran"] = bool(edits_applied)
+    outcome["seconds"] = round(time.monotonic() - started, 1)
+    return outcome
+
+
 def builder(agent_id: str, timeout: float, inline: bool) -> dict[str, Any]:
     started = time.monotonic()
     outcome: dict[str, Any] = {"agent": agent_id}
@@ -165,13 +211,22 @@ def builder(agent_id: str, timeout: float, inline: bool) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=["builder"])
+    parser.add_argument("check", choices=["builder", "approve", "refuse"])
     parser.add_argument("--agent", default="small")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--show-code", action="store_true")
     parser.add_argument("--inline", action="store_true", help="Put the task in the message instead of a tool")
     args = parser.parse_args()
 
+    if args.check != "builder":
+        import resource
+
+        outcome = approval(args.agent, args.check == "approve", args.timeout)
+        outcome["peak_memory_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+        outcome["requests_by_status"] = {str(c["status"]): sum(1 for d in calls if d["status"] == c["status"]) for c in calls}
+        outcome["tokens"] = sum((c.get("usage") or {}).get("total_tokens", 0) for c in calls)
+        print(json.dumps(outcome, indent=1))
+        return 0
     outcome = builder(args.agent, args.timeout, args.inline)
     report = {
         "outcome": outcome,
