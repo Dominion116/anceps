@@ -151,4 +151,10 @@ describe('what the host does with an address', () => {
     const config = JSON.parse(vercelText) as { rewrites: { source: string }[] }
     expect(config.rewrites.map((rewrite) => rewrite.source).sort()).toEqual(['/run/:id', '/run/:id/report'])
   })
+
+  it('tells search engines, in a header, not to list a private run', () => {
+    const config = JSON.parse(vercelText) as { headers: { source: string; headers: { key: string; value: string }[] }[] }
+    const runs = config.headers.find((entry) => entry.source === '/run/(.*)')
+    expect(runs?.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' })
+  })
 })
