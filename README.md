@@ -12,7 +12,23 @@ Two good developers can read the same spec and build different things. Anceps ma
 
 ## Status
 
-Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.app](https://ancepss.vercel.app) and currently runs on sample data written by hand, labelled as such. No real run has finished yet, so there are no results to show. See [PRD.md](PRD.md) for the full plan.
+Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.app](https://ancepss.vercel.app) and currently runs on sample data written by hand, labelled as such. The core loop works from the terminal: real two-round runs have finished (see [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)), but the web app is not connected to it yet. See [PRD.md](PRD.md) for the full plan.
+
+## Try it in the terminal
+
+You need Python 3.11 or newer, Node 24 and an Anthropic API key in `ANTHROPIC_API_KEY`. A GitHub Codespace has the set-up ready.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install openminion==0.1.27
+(cd runner && npm install)
+bash server/checks/setup_claude.sh          # builds the three agents
+cd server
+../.venv/bin/python -m anceps doctor         # checks the set-up, shows no key
+../.venv/bin/python -m anceps run --spec ../specs/late-fees/spec.txt --example ../specs/late-fees/example.txt --db run.sqlite
+../.venv/bin/python -m anceps export --run-id <id> --db run.sqlite --out run.json
+```
+
+The run asks you which reading you meant and whether to approve each new wording. `--auto` answers from a script instead, and the result says so. A run costs about 10 cents. `--contract specs/checkout/contract.json` skips the framer and uses a contract written by hand.
 
 ## What it is built on
 
