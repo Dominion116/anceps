@@ -54,9 +54,21 @@ flowchart LR
 
 ## Quick start
 
-### In the browser
+### How to test it in the browser
 
-Open [ancepss.vercel.app](https://ancepss.vercel.app) and choose **Test a spec**. The sample run needs no key and runs on hand-written data, labelled as such. A real run on the shared server is limited to one a day for everyone, when it is switched on.
+Use the sample spec that is already in the app. It is a short library late-fees rule, and in our real runs it showed one to three splits.
+
+1. Open [ancepss.vercel.app](https://ancepss.vercel.app) and choose **Test a spec**.
+2. Choose **Load the sample spec**. This fills in the spec and one worked example.
+3. Choose **Start the live run**. Four builders on different Claude models each write a program from the spec, and the app runs all four on the same test inputs. A run takes a few minutes.
+4. Open each **split** in the middle column. It shows the simplest input where the programs disagree, the two different answers, and which builders gave each one.
+5. Pick the reading you meant, or choose **Neither** and write your own. Approve or reject the new wording the editor proposes.
+6. Round 2 uses new builders on the corrected spec and checks that your chosen answer now holds. Read the report at the end.
+
+Things to know:
+- A real run uses Claude models paid for by us, so there is **one run a day for everyone**. If it says the run is taken or not open, try again later.
+- A run can find fewer splits than we saw, or none. "No splits found" means these four models read the spec the same way. It does not prove the spec is clear.
+- Do not paste anything confidential. Specs are sent to Anthropic's Claude models.
 
 ### In the terminal
 

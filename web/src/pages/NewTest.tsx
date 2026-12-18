@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, startRun } from '../api/client'
@@ -7,32 +7,18 @@ import type { LiveStatus } from '../api/useLiveStatus'
 import { ButtonLink } from '../components/ButtonLink'
 import { SkeletonText } from '../components/Skeleton'
 import { Page } from '../components/Page'
-import { SampleNote } from '../run/parts'
-import { SAMPLE_EXAMPLE, SAMPLE_FIELDS, SAMPLE_SPEC } from '../run/sample'
 import { LATE_FEES_EXAMPLE, LATE_FEES_SPEC } from '../run/specs'
-import { startSampleRun } from '../run/useSampleRun'
-import type { Field } from '../types'
 import { WORD_LIMIT, checkSpecForm, countWords } from './validate'
 import type { Problem } from './validate'
 import './NewTest.css'
 
 const MOST_EXAMPLES = 3
 
-type Stage = 'write' | 'framing' | 'confirm'
-
 export function NewTest() {
   const navigate = useNavigate()
   const live = useLiveStatus()
-  const [stage, setStage] = useState<Stage>('write')
   const [spec, setSpec] = useState('')
   const [examples, setExamples] = useState([''])
-  const [fields, setFields] = useState(SAMPLE_FIELDS)
-
-  useEffect(() => {
-    if (stage !== 'framing') return
-    const timer = setTimeout(() => setStage('confirm'), 1600)
-    return () => clearTimeout(timer)
-  }, [stage])
 
   /** Starts a real run. Returns what went wrong, in plain words, or null. */
   async function startLive(text: string, written: string[]): Promise<string | null> {
@@ -48,34 +34,17 @@ export function NewTest() {
     }
   }
 
-  function build() {
-    startSampleRun(fields)
-    void navigate('/run/sample')
-  }
-
   return (
     <Page>
       <div className="app-page app-page--narrow">
-        {stage === 'write' ? (
-          <WriteSpec
-            spec={spec}
-            examples={examples}
-            onSpec={setSpec}
-            onExamples={setExamples}
-            live={live}
-            onLive={startLive}
-            onNext={() => setStage('framing')}
-          />
-        ) : null}
-        {stage === 'framing' ? (
-          <div className="framing" role="status">
-            <h1>Finding the fields</h1>
-            <p>Reading the spec to list what goes in and what comes out. It does not settle any unclear rule.</p>
-          </div>
-        ) : null}
-        {stage === 'confirm' ? (
-          <ConfirmFields fields={fields} onFields={setFields} onBack={() => setStage('write')} onBuild={build} />
-        ) : null}
+        <WriteSpec
+          spec={spec}
+          examples={examples}
+          onSpec={setSpec}
+          onExamples={setExamples}
+          live={live}
+          onLive={startLive}
+        />
       </div>
     </Page>
   )
@@ -88,28 +57,19 @@ interface WriteSpecProps {
   onExamples: (examples: string[]) => void
   live: LiveStatus
   onLive: (spec: string, examples: string[]) => Promise<string | null>
-  onNext: () => void
 }
 
-function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }: WriteSpecProps) {
+function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive }: WriteSpecProps) {
   const [problem, setProblem] = useState<Problem | null>(null)
-  const [way, setWay] = useState<'sample' | 'live'>('sample')
   const [busy, setBusy] = useState(false)
   const specBox = useRef<HTMLTextAreaElement>(null)
   const exampleBox = useRef<HTMLTextAreaElement>(null)
   const words = countWords(spec)
 
-  function loadDemo() {
-    onSpec(SAMPLE_SPEC)
-    onExamples([SAMPLE_EXAMPLE])
-    setProblem(null)
-  }
-
-  function loadLateFees() {
+  function loadSample() {
     onSpec(LATE_FEES_SPEC)
     onExamples([LATE_FEES_EXAMPLE])
     setProblem(null)
-    if (live === 'open') setWay('live')
   }
 
   async function submit(event: FormEvent) {
@@ -119,25 +79,11 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
       setProblem(found)
       return (found.field === 'spec' ? specBox : exampleBox).current?.focus()
     }
-    if (way === 'live') {
-      setProblem(null)
-      setBusy(true)
-      const text = await onLive(spec, examples)
-      setBusy(false)
-      if (text) setProblem({ field: 'way', text })
-      return
-    }
-    if (spec.trim() !== SAMPLE_SPEC) {
-      setProblem({
-        field: 'way',
-        text:
-          live === 'open'
-            ? 'The sample run only works with the demo spec as written. Choose “Our shared run” to test your own spec.'
-            : 'The sample run only works with the demo spec as written. Your own spec needs a live run, and those are not open yet.',
-      })
-      return
-    }
-    onNext()
+    setProblem(null)
+    setBusy(true)
+    const text = await onLive(spec, examples)
+    setBusy(false)
+    if (text) setProblem({ field: 'way', text })
   }
 
   return (
@@ -176,16 +122,13 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
           </span>
         </div>
         <div className="new-test__loaders">
-          <button type="button" className="button button--outline button--small" onClick={loadDemo}>
-            Load the demo spec
-          </button>
-          <button type="button" className="button button--outline button--small" onClick={loadLateFees}>
-            Load a spec that shows splits
+          <button type="button" className="button button--outline button--small" onClick={loadSample}>
+            Load the sample spec
           </button>
         </div>
         <p className="field__hint">
-          The demo spec is for the sample run. The library late-fees spec is for a live run: in our real test runs it
-          showed one to three splits. A live run can still find fewer.
+          The sample spec is a library late-fees rule. In our real test runs it showed one to three splits. A live run
+          can still find fewer.
         </p>
       </div>
 
@@ -233,16 +176,6 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
       <fieldset className="field" aria-describedby={problem?.field === 'way' ? 'way-problem' : undefined}>
         <legend className="field__label">How to run it</legend>
         <div className="ways">
-          <label className="way">
-            <input type="radio" name="way" checked={way === 'sample'} onChange={() => {
-                setWay('sample')
-                setProblem((now) => (now?.field === 'way' ? null : now))
-              }} />
-            <span>
-              <strong>Sample run</strong>
-              Try every screen with the demo spec. The answers are written by hand. No key needed.
-            </span>
-          </label>
           <label className="way way--closed">
             <input type="radio" name="way" disabled />
             <span>
@@ -255,11 +188,8 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
               type="radio"
               name="way"
               disabled={live !== 'open'}
-              checked={way === 'live'}
-              onChange={() => {
-                setWay('live')
-                setProblem((now) => (now?.field === 'way' ? null : now))
-              }}
+              checked={live === 'open'}
+              readOnly
             />
             <span>
               <strong>Our shared run</strong>
@@ -279,7 +209,7 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
 
       <div className="new-test__actions">
         <button type="submit" className="button button--filled" disabled={busy}>
-          {busy ? 'Starting the run' : way === 'live' ? 'Start the live run' : 'Find the fields'}
+          {busy ? 'Starting the run' : 'Start the live run'}
         </button>
         <ButtonLink to="/replay">Watch the sample replay</ButtonLink>
       </div>
@@ -305,64 +235,5 @@ function FieldProblem({ id, text }: { id: string; text: string }) {
     <p id={id} className="field__problem" role="alert">
       {text}
     </p>
-  )
-}
-
-interface ConfirmFieldsProps {
-  fields: Field[]
-  onFields: (fields: Field[]) => void
-  onBack: () => void
-  onBuild: () => void
-}
-
-function ConfirmFields({ fields, onFields, onBack, onBuild }: ConfirmFieldsProps) {
-  const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => title.current?.focus(), [])
-
-  function rename(name: string, meaning: string) {
-    onFields(fields.map((field) => (field.name === name ? { ...field, meaning } : field)))
-  }
-
-  return (
-    <>
-      <SampleNote>These fields were written by hand for the demo spec.</SampleNote>
-      <div>
-        <h1 ref={title} tabIndex={-1}>
-          Check the fields
-        </h1>
-        <p>Every program uses the same inputs and outputs, so their answers can be compared. Change a description if it is wrong.</p>
-      </div>
-      {(['input', 'output'] as const).map((side) => (
-        <section key={side} className="fields" aria-labelledby={`fields-${side}`}>
-          <h2 id={`fields-${side}`}>{side === 'input' ? 'What goes in' : 'What comes out'}</h2>
-          {fields
-            .filter((field) => field.side === side)
-            .map((field) => (
-              <div key={field.name} className="field fields__row">
-                <label htmlFor={`field-${field.name}`}>
-                  <code>{field.name}</code>
-                  <span>{field.type}</span>
-                </label>
-                <input
-                  id={`field-${field.name}`}
-                  type="text"
-                  maxLength={120}
-                  autoComplete="off"
-                  value={field.meaning}
-                  onChange={(event) => rename(field.name, event.target.value)}
-                />
-              </div>
-            ))}
-        </section>
-      ))}
-      <div className="new-test__actions">
-        <button type="button" className="button button--filled" onClick={onBuild}>
-          Start the sample run
-        </button>
-        <button type="button" className="button button--outline" onClick={onBack}>
-          Go back to the spec
-        </button>
-      </div>
-    </>
   )
 }

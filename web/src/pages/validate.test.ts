@@ -12,7 +12,7 @@ describe('the New test form checks', () => {
   })
 
   it('say what is wrong, one thing at a time, in the order the form shows', () => {
-    expect(checkSpecForm('', [''])).toEqual({ field: 'spec', text: 'Paste your spec, or load the demo spec.' })
+    expect(checkSpecForm('', [''])).toEqual({ field: 'spec', text: 'Paste your spec, or load the sample spec.' })
     expect(checkSpecForm(words(WORD_LIMIT + 7), ['An example.'])).toEqual({
       field: 'spec',
       text: `Shorten the spec by 7 words. The limit is ${WORD_LIMIT}.`,
