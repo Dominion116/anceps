@@ -1,0 +1,37 @@
+{
+  "fields": [
+    { "name": "items", "side": "input", "type": "List", "meaning": "What was bought: the price in cents and the quantity" },
+    { "name": "member", "side": "input", "type": "Yes or no", "meaning": "Whether the customer is a member" },
+    { "name": "returned", "side": "input", "type": "Number", "meaning": "Which item on the list comes back" },
+    { "name": "days", "side": "input", "type": "Number", "meaning": "Days between buying and returning" },
+    { "name": "paid_cents", "side": "output", "type": "Whole cents", "meaning": "What the customer pays" },
+    { "name": "refund_cents", "side": "output", "type": "Whole cents", "meaning": "What the customer gets back" }
+  ],
+  "input": {
+    "type": "object",
+    "fields": {
+      "items": {
+        "type": "array",
+        "min_items": 1,
+        "max_items": 5,
+        "of": {
+          "type": "object",
+          "fields": {
+            "price": { "type": "integer", "min": 1, "max": 1000000 },
+            "quantity": { "type": "integer", "min": 1, "max": 10 }
+          }
+        }
+      },
+      "member": { "type": "boolean" },
+      "returned": { "type": "index", "into": "items" },
+      "days": { "type": "integer", "min": 0, "max": 365 }
+    }
+  },
+  "output": { "paid_cents": "integer", "refund_cents": "integer" },
+  "examples": [
+    {
+      "input": { "items": [{ "price": 2000, "quantity": 1 }], "member": false, "returned": 0, "days": 5 },
+      "output": { "paid_cents": 2000, "refund_cents": 2000 }
+    }
+  ]
+}
