@@ -73,9 +73,11 @@ class Store:
     def event(self, run_id: str, at_ms: int, type: str, data: dict[str, Any]) -> dict[str, Any]:
         """Append one event and return it as the screens expect it."""
         with self._lock:
+            text = self._clean(data)
+            if self._db.execute("SELECT 1 FROM runs WHERE id=?", (run_id,)).fetchone() is None:
+                return {"number": 0, "at": at_ms, "type": type, "data": json.loads(text)}  # a deleted run stays deleted
             row = self._db.execute("SELECT COALESCE(MAX(number), 0) FROM events WHERE run=?", (run_id,)).fetchone()
             number = int(row[0]) + 1
-            text = self._clean(data)
             self._db.execute(
                 "INSERT INTO events (run, number, at, type, data) VALUES (?, ?, ?, ?, ?)",
                 (run_id, number, at_ms, type, text),
@@ -92,6 +94,8 @@ class Store:
 
     def add_usage(self, run_id: str, role: str, model: str, requests: int | None, tokens: int | None, seconds: float) -> None:
         with self._lock:
+            if self._db.execute("SELECT 1 FROM runs WHERE id=?", (run_id,)).fetchone() is None:
+                return
             self._db.execute(
                 "INSERT INTO usage (run, role, model, requests, tokens, seconds) VALUES (?, ?, ?, ?, ?, ?)",
                 (run_id, role, model, requests, tokens, seconds),

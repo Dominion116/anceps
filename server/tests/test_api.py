@@ -28,7 +28,7 @@ def start(client: TestClient, **body: Any) -> tuple[str, dict[str, str]]:
     return data["id"], {"X-Run-Token": data["token"]}
 
 
-def drive(client: TestClient, run_id: str, headers: dict[str, str], approve: bool = True, until: str = "done", limit: float = 60) -> list[dict[str, Any]]:
+def drive(client: TestClient, run_id: str, headers: dict[str, str], approve: bool = True, until: str = "done", limit: float = 60, choose: bool = True) -> list[dict[str, Any]]:
     """Plays the person: confirms the fields, chooses reading A, and answers each edit."""
     seen: list[dict[str, Any]] = []
     chosen: set[str] = set()
@@ -44,7 +44,7 @@ def drive(client: TestClient, run_id: str, headers: dict[str, str], approve: boo
             if kind == "contract_proposed" and not confirmed:
                 confirmed = True
                 assert client.post(f"/api/runs/{run_id}/answer", json={"kind": "confirm", "ok": True}, headers=headers).status_code == 200
-            if kind == "step_changed" and data["step"] == "choosing":
+            if kind == "step_changed" and data["step"] == "choosing" and choose:
                 for e in [x for x in seen if x["type"] == "split_found"]:
                     split = e["data"]["split"]
                     if split["kind"] != "mistake" and split["round"] == 1 and split["id"] not in chosen:
@@ -133,7 +133,7 @@ def test_one_person_cannot_start_runs_over_and_over():
 def test_answers_must_match_a_question_that_is_waiting():
     client, store, _ = make()
     run_id, headers = start(client)
-    events = drive(client, run_id, headers, until="choosing")
+    events = drive(client, run_id, headers, until="choosing", choose=False)
     split = next(e["data"]["split"] for e in events if e["type"] == "split_found" and e["data"]["split"]["kind"] != "mistake")
     post = lambda body: client.post(f"/api/runs/{run_id}/answer", json=body, headers=headers)
     assert post({"kind": "confirm", "ok": True}).status_code == 409  # fields were confirmed already

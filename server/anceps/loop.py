@@ -124,7 +124,12 @@ class Engine:
     def _call_role(self, agent_name: str, label: str, make: Callable[[Callable[..., RoleResult]], RoleResult]) -> RoleResult:
         """Runs a function from roles.py, which calls `run(**kwargs)`. Usage and the model check always happen."""
 
+        if self.stop_check is not None and self.stop_check():
+            raise Stopped()
+
         def run(**kw: Any) -> RoleResult:
+            if self.stop_check is not None and self.stop_check():
+                raise Stopped()
             return self.run_role(on_wait=self._on_wait, limiter=self.limiter, **kw)
 
         result = make(run)
