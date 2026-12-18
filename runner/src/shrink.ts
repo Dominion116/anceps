@@ -6,7 +6,9 @@ import { validate, type Schema } from './contract.ts'
  * Every step makes the input strictly smaller, so the search always ends.
  */
 
-function smaller(value: number, low: number): number[] {
+function smaller(value: number, allowedLow: number): number[] {
+  /* A number of 100 or more never shrinks below 100: $1.00 makes a clearer example than 5 cents, with no half-cent rounding to confuse it. */
+  const low = value >= 100 ? Math.max(allowedLow, 100) : allowedLow
   const steps = new Set<number>()
   if (value > low) steps.add(low)
   for (const unit of [10000, 1000, 100, 10]) {
@@ -19,7 +21,7 @@ function smaller(value: number, low: number): number[] {
     const next = value - Math.ceil(distance / 2 ** k)
     if (next < value && next >= low) steps.add(next)
   }
-  return [...steps].sort((a, b) => a - b)
+  return [...steps].sort((x, y) => x - y)
 }
 
 function neighbours(schema: Schema, value: unknown): unknown[] {

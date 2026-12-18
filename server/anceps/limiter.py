@@ -14,9 +14,10 @@ class Budget:
     tokens_per_minute: int
 
 
-# Our own careful numbers. Anthropic's real limits depend on the account's tier,
-# and we have not measured them, so we stay well under what any tier allows.
-DEFAULT_BUDGET = Budget(requests_per_minute=30, tokens_per_minute=30_000)
+# On 18 December 2026 the account's response headers said, for each of our three models, 5,000,000 input tokens,
+# 1,000,000 output tokens and 5,000 to 10,000 requests a minute. We use a tenth of that, so one run never
+# crowds out anything else that shares the key.
+DEFAULT_BUDGET = Budget(requests_per_minute=500, tokens_per_minute=500_000)
 
 # List prices in dollars per million tokens: (input, output). Checked on 18 December 2026.
 PRICES: dict[str, tuple[float, float]] = {

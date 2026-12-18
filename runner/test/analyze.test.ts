@@ -26,7 +26,7 @@ describe('the four demo programs', () => {
     const day = result.splits.find((split) => split.signature === 'A+C | B+D')
     expect(day).toBeDefined()
     expect(day!.field).toBe('refund_cents')
-    expect(day!.input).toEqual({ items: [item(1)], member: false, returned: 0, days: 30 })
+    expect(day!.input).toEqual({ items: [item(100)], member: false, returned: 0, days: 30 })
     expect(day!.answers.map((a) => a.programs)).toEqual([['A', 'C'], ['B', 'D']])
   })
 
