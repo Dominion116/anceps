@@ -51,3 +51,13 @@
 .confirm .button {
   justify-self: start;
 }
+
+@media (max-width: 479px) {
+  .live-actions {
+    display: grid;
+  }
+
+  .confirm .button {
+    justify-self: stretch;
+  }
+}

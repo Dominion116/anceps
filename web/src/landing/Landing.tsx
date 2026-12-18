@@ -1,5 +1,6 @@
 import { CookieBanner } from '../components/CookieBanner'
 import { Page } from '../components/Page'
+import { StickyCta } from '../components/StickyCta'
 import { Announcement } from './Announcement'
 import { BuiltWith } from './BuiltWith'
 import { Closing } from './Closing'
@@ -28,6 +29,7 @@ export function Landing() {
         <BuiltWith />
         <Closing />
       </Page>
+      <StickyCta watch="hero-actions" />
       <CookieBanner />
     </>
   )

@@ -29,3 +29,6 @@ dist/
 .claude/
 .DS_Store
 Thumbs.db
+
+# Fonts downloaded by tools/images
+tools/images/.fonts/

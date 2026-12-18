@@ -1,6 +1,6 @@
 import { Navigate, useParams } from 'react-router'
 import { Shell } from '../content/Shell'
-import { Notice } from '../pages/Notice'
+import { NotFound } from '../pages/NotFound'
 import { DOCS, DOCS_NAV, findDoc, neighbours } from './index'
 
 export function Docs() {
@@ -9,7 +9,7 @@ export function Docs() {
 
   const article = findDoc(slug)
   if (!article) {
-    return <Notice title="This docs page does not exist">Check the address, or pick a page from the docs.</Notice>
+    return <NotFound title="This docs page does not exist">Check the address, or pick a page from the docs.</NotFound>
   }
 
   return (

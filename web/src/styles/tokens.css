@@ -88,6 +88,7 @@
   --frame-pad: clamp(16px, 3vw, 40px);
   --measure: 640px;
   --header-height: 64px;
+  --sticky-cta-h: 72px;
 
   /* Shape: square */
   --radius-control: 2px;

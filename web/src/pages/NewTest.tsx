@@ -5,14 +5,16 @@ import { ApiError, startRun } from '../api/client'
 import { useLiveStatus } from '../api/useLiveStatus'
 import type { LiveStatus } from '../api/useLiveStatus'
 import { ButtonLink } from '../components/ButtonLink'
+import { SkeletonText } from '../components/Skeleton'
 import { Page } from '../components/Page'
 import { SampleNote } from '../run/parts'
 import { SAMPLE_EXAMPLE, SAMPLE_FIELDS, SAMPLE_SPEC } from '../run/sample'
 import { startSampleRun } from '../run/useSampleRun'
 import type { Field } from '../types'
+import { WORD_LIMIT, checkSpecForm, countWords } from './validate'
+import type { Problem } from './validate'
 import './NewTest.css'
 
-const WORD_LIMIT = 400
 const MOST_EXAMPLES = 3
 
 type Stage = 'write' | 'framing' | 'confirm'
@@ -88,15 +90,13 @@ interface WriteSpecProps {
   onNext: () => void
 }
 
-type Problem = { field: 'spec' | 'examples' | 'way'; text: string }
-
 function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }: WriteSpecProps) {
   const [problem, setProblem] = useState<Problem | null>(null)
   const [way, setWay] = useState<'sample' | 'live'>('sample')
   const [busy, setBusy] = useState(false)
   const specBox = useRef<HTMLTextAreaElement>(null)
   const exampleBox = useRef<HTMLTextAreaElement>(null)
-  const words = spec.trim() ? spec.trim().split(/\s+/).length : 0
+  const words = countWords(spec)
 
   function loadDemo() {
     onSpec(SAMPLE_SPEC)
@@ -106,17 +106,10 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (words === 0) {
-      setProblem({ field: 'spec', text: 'Paste your spec, or load the demo spec.' })
-      return specBox.current?.focus()
-    }
-    if (words > WORD_LIMIT) {
-      setProblem({ field: 'spec', text: `Shorten the spec by ${words - WORD_LIMIT} words. The limit is ${WORD_LIMIT}.` })
-      return specBox.current?.focus()
-    }
-    if (!examples.some((example) => example.trim())) {
-      setProblem({ field: 'examples', text: 'Add one worked example. It is how we spot a broken program.' })
-      return exampleBox.current?.focus()
+    const found = checkSpecForm(spec, examples)
+    if (found) {
+      setProblem(found)
+      return (found.field === 'spec' ? specBox : exampleBox).current?.focus()
     }
     if (way === 'live') {
       setProblem(null)
@@ -156,7 +149,10 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
           value={spec}
           aria-invalid={problem?.field === 'spec'}
           aria-describedby={problem?.field === 'spec' ? 'spec-problem spec-hint' : 'spec-hint'}
-          onChange={(event) => onSpec(event.target.value)}
+          onChange={(event) => {
+            onSpec(event.target.value)
+            if (problem?.field === 'spec') setProblem(null)
+          }}
         />
         {problem?.field === 'spec' ? <FieldProblem id="spec-problem" text={problem.text} /> : null}
         <div id="spec-hint" className="field__hint">
@@ -164,8 +160,11 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
             In a live run, specs are sent to Anthropic's Claude models. Do not paste anything confidential.{' '}
             <Link to="/privacy">Privacy</Link>
           </span>
-          <span className="new-test__count">
-            {words} of {WORD_LIMIT} words
+          <span
+            className={words > WORD_LIMIT ? 'new-test__count new-test__count--over' : 'new-test__count'}
+            aria-live={words > WORD_LIMIT ? 'polite' : 'off'}
+          >
+            {words} of {WORD_LIMIT} words{words > WORD_LIMIT ? `, ${words - WORD_LIMIT} too many` : ''}
           </span>
         </div>
         <button type="button" className="button button--outline button--small new-test__inline" onClick={loadDemo}>
@@ -185,9 +184,10 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
               aria-label={`Worked example ${index + 1}`}
               aria-invalid={index === 0 && problem?.field === 'examples'}
               aria-describedby={index === 0 && problem?.field === 'examples' ? 'examples-problem' : undefined}
-              onChange={(event) =>
+              onChange={(event) => {
                 onExamples(examples.map((text, position) => (position === index ? event.target.value : text)))
-              }
+                if (problem?.field === 'examples') setProblem(null)
+              }}
             />
             {examples.length > 1 ? (
               <button
@@ -213,11 +213,14 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
         ) : null}
       </fieldset>
 
-      <fieldset className="field">
+      <fieldset className="field" aria-describedby={problem?.field === 'way' ? 'way-problem' : undefined}>
         <legend className="field__label">How to run it</legend>
         <div className="ways">
           <label className="way">
-            <input type="radio" name="way" checked={way === 'sample'} onChange={() => setWay('sample')} />
+            <input type="radio" name="way" checked={way === 'sample'} onChange={() => {
+                setWay('sample')
+                setProblem((now) => (now?.field === 'way' ? null : now))
+              }} />
             <span>
               <strong>Sample run</strong>
               Try every screen with the demo spec. The answers are written by hand. No key needed.
@@ -236,11 +239,21 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
               name="way"
               disabled={live !== 'open'}
               checked={way === 'live'}
-              onChange={() => setWay('live')}
+              onChange={() => {
+                setWay('live')
+                setProblem((now) => (now?.field === 'way' ? null : now))
+              }}
             />
             <span>
               <strong>Our shared run</strong>
-              {liveText(live)}
+              {live === 'checking' ? (
+                <>
+                  <span className="visually-hidden">Checking whether it is open.</span>
+                  <SkeletonText lines={2} />
+                </>
+              ) : (
+                liveText(live)
+              )}
             </span>
           </label>
         </div>

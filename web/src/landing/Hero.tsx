@@ -17,7 +17,7 @@ export function Hero() {
             Anceps has four AI agents build the same spec without seeing each other. Where their programs disagree, it
             finds the sentence responsible and helps you fix it.
           </p>
-          <div className="hero__actions">
+          <div id="hero-actions" className="hero__actions">
             <ButtonLink to="/replay">{REPLAY_LABEL}</ButtonLink>
             <ButtonLink to="/new" kind="filled" arrow>
               Test a spec

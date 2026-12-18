@@ -1,0 +1,12 @@
+{
+  "name": "anceps-images",
+  "private": true,
+  "type": "module",
+  "description": "Makes the favicon set and the share image from SVG. Run by hand when the design changes; the results are committed to web/public.",
+  "scripts": {
+    "make": "node make.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

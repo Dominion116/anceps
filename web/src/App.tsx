@@ -3,8 +3,9 @@ import { Route, Routes, useLocation } from 'react-router'
 import { Docs } from './docs/Docs'
 import { Landing } from './landing/Landing'
 import { Privacy, Terms } from './legal/Legal'
+import { Seo } from './seo/Seo'
 import { NewTest } from './pages/NewTest'
-import { Notice } from './pages/Notice'
+import { NotFound } from './pages/NotFound'
 import { Replay } from './pages/Replay'
 import { Report } from './pages/Report'
 import { Run } from './pages/Run'
@@ -25,6 +26,7 @@ function ScrollToHash() {
 export function App() {
   return (
     <>
+      <Seo />
       <ScrollToHash />
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -36,10 +38,7 @@ export function App() {
         <Route path="/docs/:slug" element={<Docs />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
-        <Route
-          path="*"
-          element={<Notice title="This page does not exist">Check the address, or go back to the start.</Notice>}
-        />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   )
