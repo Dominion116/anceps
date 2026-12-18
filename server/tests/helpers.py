@@ -51,12 +51,13 @@ PROBES = [
 class FakeModels:
     """Answers every agent job the way a careful model would. Records what each one was sent."""
 
-    def __init__(self, *, wrong_model_for: str | None = None, broken: tuple[str, ...] = (), fail_after: int | None = None, bad_quote: bool = False) -> None:
+    def __init__(self, *, wrong_model_for: str | None = None, broken: tuple[str, ...] = (), fail_after: int | None = None, bad_quote: bool = False, prober_fails: bool = False) -> None:
         self.calls: list[dict[str, Any]] = []
         self.wrong_model_for = wrong_model_for
         self.broken = broken
         self.fail_after = fail_after
         self.bad_quote = bad_quote
+        self.prober_fails = prober_fails
 
     def __call__(self, role: str, agent: str, instructions: str, message: str, kind: str, **kw: Any) -> RoleResult:
         if self.fail_after is not None and len(self.calls) >= self.fail_after:
@@ -77,6 +78,8 @@ class FakeModels:
                 day = True
             return RoleResult(ok=True, value={"code": write_program(first, day, letter in self.broken), "assumptions": [f"assumption of {letter}"]}, **base)
         if kind == "inputs":
+            if self.prober_fails:
+                return RoleResult(ok=False, error="The agent finished without handing in its work.", **base)
             return RoleResult(ok=True, value={"inputs": PROBES, "rejected": 0}, **base)
         if kind == "finding":
             ctx = kw["context"]

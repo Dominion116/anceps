@@ -182,3 +182,24 @@ def test_a_spend_limit_stops_the_run_and_keeps_what_was_done():
     state = engine.run()
     assert state["failed"] and "limit" in state["failed"]["what"]
     assert store.load_state(run_id) is not None
+
+
+def test_a_prober_that_hands_in_nothing_does_not_leave_a_run_with_no_inputs():
+    models = FakeModels(prober_fails=True)
+    engine, store, run_id, _ = make(models)
+    state = engine.run()
+    assert state["failed"] is None
+    ready = next(e for e in store.events(run_id) if e["type"] == "inputs_ready")["data"]
+    assert ready["fromProber"] == 0 and ready["fromCode"] >= 10  # built from the worked example
+    finished = next(e for e in store.events(run_id) if e["type"] == "execution_finished")["data"]
+    assert finished["inputs"] >= 10 and finished["splits"] >= 1
+
+
+def test_a_run_with_nothing_to_compare_stops_and_says_so_instead_of_reporting_no_splits():
+    without_examples = {k: v for k, v in CONTRACT.items() if k != "examples"}
+    engine, store, run_id, _ = make(FakeModels(prober_fails=True), contract=without_examples)
+    state = engine.run()
+    assert state["failed"] and "Only 0 test inputs" in state["failed"]["what"]
+    assert "not reported as agreeing" in state["failed"]["next"]
+    assert "execution_finished" not in kinds(store, run_id)
+    assert not state["splits"]

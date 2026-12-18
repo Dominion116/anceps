@@ -8,7 +8,7 @@ import time
 from typing import Any, Callable
 
 from . import bridge, roles
-from .config import AGENTS, BUILDERS, MIN_WORKING_PROGRAMS, SPLITS_PER_ROUND, TOTAL_INPUTS
+from .config import AGENTS, BUILDERS, MIN_INPUTS, MIN_WORKING_PROGRAMS, SPLITS_PER_ROUND, TOTAL_INPUTS
 from .decisions import Decisions, NoAnswer, Stopped
 from .guards import check_quote, redact, replace_once
 from .limiter import Limiter, SpendCapReached
@@ -272,6 +272,9 @@ class Engine:
         probed = result.value["inputs"] if result.ok else []
         carried = [i for i in st["inputs"] if i["round"] < r]
         given = [{"value": i["input"], "source": "prober"} for i in probed] + [{"value": i["value"], "source": "carried"} for i in carried]
+        if not probed and not carried:
+            # The prober handed in nothing usable. Start from your worked examples, so there is something to vary.
+            given += [{"value": e["input"], "source": "code"} for e in st["contract"].get("examples", [])]
         extra = max(0, TOTAL_INPUTS - len(probed)) if r == 1 else 0
         programs = [{"id": p["builder"], "code": p["code"]} for p in self._programs(r, "ready")]
         analysis = bridge.analyze(
@@ -288,6 +291,11 @@ class Engine:
     def _execute(self, r: int) -> None:
         st = self.state
         analysis = st["analysis"][str(r)]
+        if len(analysis["inputs"]) < MIN_INPUTS:
+            raise RunFailed(
+                f"Only {len(analysis['inputs'])} test inputs could be made, which is too few to compare programs",
+                "Start again. Nothing is lost, and the programs are not reported as agreeing.",
+            )
         for broken in analysis["broken"]:
             for p in self._programs(r):
                 if p["builder"] == broken["id"]:
