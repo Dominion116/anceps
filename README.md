@@ -9,6 +9,9 @@
     <a href="https://ancepss.vercel.app">Live site</a> ·
     <a href="https://ancepss.vercel.app/docs/overview">Docs</a> ·
     <a href="docs/MEASUREMENTS.md">What we measured</a> ·
+    <a href="https://youtu.be/7Tfvy8oedro">Demo video</a> ·
+    <a href="docs/BUILDING-BLOCKS.md">Building blocks tested</a> ·
+    <a href="docs/WHAT-WE-LEARNED.md">What we learned</a> ·
     <a href="PRD.md">Plan</a>
   </p>
 
