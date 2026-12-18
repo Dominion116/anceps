@@ -1,0 +1,206 @@
+.docs {
+  padding-inline: var(--frame-margin);
+}
+
+.docs__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--frame-width);
+  margin-inline: auto;
+  border-inline: 1px dashed var(--color-hairline);
+}
+
+.docs__side {
+  display: none;
+}
+
+.docs__article {
+  min-width: 0;
+  padding: var(--space-10) var(--frame-pad) var(--space-24);
+}
+
+.docs__head {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 720px;
+  padding-block-end: var(--space-8);
+  margin-block-end: var(--space-8);
+  border-block-end: 1px dashed var(--color-hairline-strong);
+}
+
+.docs__kicker {
+  color: var(--color-ink-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs__head h1 {
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.docs__summary {
+  color: var(--color-ink);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+}
+
+.docs__meta {
+  color: var(--color-ink-subtle);
+  font-size: var(--text-label);
+}
+
+/* The two short lists above the article, for narrow screens */
+.docs__mobile {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 720px;
+  margin-block-end: var(--space-8);
+}
+
+.docs__mobile details {
+  border: 1px solid var(--color-hairline-strong);
+}
+
+.docs__mobile summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  color: var(--color-ink-strong);
+  font-size: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.docs__mobile details[open] summary {
+  border-block-end: 1px solid var(--color-hairline);
+}
+
+.docs__mobile nav {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* Lists of pages and of headings */
+.docs__group + .docs__group {
+  margin-block-start: var(--space-6);
+}
+
+.docs__group-title {
+  margin-block-end: var(--space-2);
+  color: var(--color-ink-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs__group a,
+.docs__outline a {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: var(--space-3);
+  border-inline-start: 2px solid transparent;
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+.docs__group a[aria-current='page'],
+.docs__outline a[aria-current='location'] {
+  border-inline-start-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-weight: 500;
+}
+
+.docs__outline-sub a {
+  padding-inline-start: var(--space-6);
+}
+
+@media (hover: hover) {
+  .docs__group a:hover,
+  .docs__outline a:hover {
+    background: var(--color-surface-2);
+    color: var(--color-ink-strong);
+  }
+}
+
+@media (pointer: coarse) {
+  .docs__group a,
+  .docs__outline a {
+    min-height: 44px;
+  }
+}
+
+/* Previous and next */
+.docs__pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  max-width: 720px;
+  margin-block-start: var(--space-16);
+}
+
+.docs__pager a {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline-strong);
+  color: var(--color-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 300;
+  text-decoration: none;
+}
+
+.docs__pager a span {
+  color: var(--color-ink-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs__pager-next {
+  text-align: end;
+}
+
+@media (hover: hover) {
+  .docs__pager a:hover {
+    border-color: var(--color-ink-strong);
+  }
+}
+
+/* Wide screens: pages, article, contents */
+@media (min-width: 1080px) {
+  .docs__frame {
+    grid-template-columns: 248px minmax(0, 1fr) 232px;
+  }
+
+  .docs__mobile {
+    display: none;
+  }
+
+  .docs__side {
+    display: block;
+    position: sticky;
+    inset-block-start: var(--header-height);
+    align-self: start;
+    max-height: calc(100svh - var(--header-height));
+    padding: var(--space-10) var(--space-4) var(--space-8);
+    overflow-y: auto;
+  }
+
+  .docs__side--pages {
+    border-inline-end: 1px dashed var(--color-hairline);
+  }
+
+  .docs__side--outline {
+    border-inline-start: 1px dashed var(--color-hairline);
+  }
+}

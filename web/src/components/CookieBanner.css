@@ -1,0 +1,83 @@
+.cookie {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: var(--layer-menu);
+  display: grid;
+  gap: var(--space-3);
+  width: min(360px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-5);
+  border: 1px solid var(--color-ink-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-menu);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+
+/* Small squares on the corners, like the frame lines of the page */
+.cookie::before,
+.cookie::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-ink-strong);
+  background: var(--color-canvas);
+  pointer-events: none;
+}
+
+.cookie::before {
+  inset-inline-start: -5px;
+}
+
+.cookie::after {
+  inset-inline-end: -5px;
+}
+
+.cookie__title {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.cookie strong {
+  color: var(--color-ink-strong);
+  font-weight: 500;
+}
+
+.cookie__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cookie__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--text-small);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cookie {
+    animation: cookie-in var(--dur-slow) var(--ease-out-expo) 600ms backwards;
+  }
+
+  @keyframes cookie-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+@media (max-width: 479px) {
+  .cookie {
+    inset-block-end: var(--space-3);
+    inset-inline: var(--space-3);
+    width: auto;
+  }
+}

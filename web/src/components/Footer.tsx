@@ -19,11 +19,22 @@ export function Footer() {
             <li><Link to="/#limits">Limits</Link></li>
           </ul>
         </nav>
+        <nav className="footer__group" aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><Link to="/docs">Docs</Link></li>
+            <li><Link to="/docs/how-it-works">How a run works</Link></li>
+            <li><Link to="/docs/command-line">Command line</Link></li>
+            <li><Link to="/docs/faq">Questions</Link></li>
+          </ul>
+        </nav>
         <nav className="footer__group" aria-labelledby="footer-project">
           <h2 id="footer-project">Project</h2>
           <ul>
             <li><a href={SOURCE_URL}>Source code</a></li>
             <li><a href={PLAN_URL}>Full plan</a></li>
+            <li><Link to="/privacy">Privacy</Link></li>
+            <li><Link to="/terms">Terms of service</Link></li>
           </ul>
         </nav>
         <nav className="footer__group" aria-labelledby="footer-credits">
