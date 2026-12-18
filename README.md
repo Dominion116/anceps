@@ -16,7 +16,7 @@ Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.a
 
 ## What it is built on
 
-- Agents: [OpenMinion](https://github.com/openminion/openminion) Python SDK (`openminion==0.1.27`), with models on Groq
+- Agents: [OpenMinion](https://github.com/openminion/openminion) Python SDK (`openminion==0.1.27`), with three Claude models from Anthropic (Sonnet 5.5, Haiku 5.5 and Haiku 4.5)
 - Server: FastAPI and SQLite
 - Web app: React, Vite, TypeScript and vanilla CSS
 - Programs written by a model run only inside a QuickJS sandbox, never directly on the server

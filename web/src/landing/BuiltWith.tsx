@@ -1,5 +1,5 @@
 import { Section, SectionHeading } from '../components/Section'
-import { CLARIFYGPT_URL, GROQ_URL, OPENMINION_URL, SOURCE_URL } from '../links'
+import { CLARIFYGPT_URL, ANTHROPIC_URL, OPENMINION_URL, SOURCE_URL } from '../links'
 import './BuiltWith.css'
 
 const ITEMS = [
@@ -10,10 +10,10 @@ const ITEMS = [
     href: OPENMINION_URL,
   },
   {
-    name: 'Groq',
-    text: 'Serves the three models the agents use.',
-    link: 'Visit Groq',
-    href: GROQ_URL,
+    name: 'Claude',
+    text: 'Three Anthropic models do the work: Claude Sonnet 5.5, Claude Haiku 5.5 and Claude Haiku 4.5.',
+    link: 'Read about Claude',
+    href: ANTHROPIC_URL,
   },
   {
     name: 'ClarifyGPT',

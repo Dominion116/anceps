@@ -1,6 +1,6 @@
 # What we measured with real models
 
-Measured on 17 and 18 December 2026 in a GitHub Codespace (2 CPUs, 8 GB), with `openminion==0.1.27`, Python 3.12.16 and a Groq Free account. The script is `server/checks/probe.py`; `server/checks/setup_groq.sh` rebuilds the config. These are single runs, not averages.
+Measured on 17 and 18 December 2026 in a GitHub Codespace (2 CPUs, 8 GB), with `openminion==0.1.27`, Python 3.12.16 and a Groq Free account. The script is `server/checks/probe.py`; `server/checks/setup_groq.sh` (now replaced by `setup_claude.sh`) rebuilt the config. These are single runs, not averages.
 
 ## Groq models
 The key can use `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`. Groq reported the model we asked for on every successful call.

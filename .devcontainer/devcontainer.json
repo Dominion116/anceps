@@ -6,8 +6,8 @@
     "ghcr.io/devcontainers/features/sshd:1": { "version": "latest" }
   },
   "secrets": {
-    "GROQ_API_KEY": {
-      "description": "Your Groq API key. It is never committed, logged or shown."
+    "ANTHROPIC_API_KEY": {
+      "description": "Your Anthropic API key. It is never committed, logged or shown."
     }
   },
   "hostRequirements": { "cpus": 2 }

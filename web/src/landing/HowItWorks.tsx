@@ -78,10 +78,10 @@ function Step({ label, title, text, children }: StepProps) {
 }
 
 const BUILDERS = [
-  { name: 'A', model: 'gpt-oss-120b' },
-  { name: 'B', model: 'gpt-oss-20b' },
-  { name: 'C', model: 'qwen3.8-27b' },
-  { name: 'D', model: 'gpt-oss-20b' },
+  { name: 'A', model: 'Sonnet 5.5' },
+  { name: 'B', model: 'Haiku 5.5' },
+  { name: 'C', model: 'Haiku 4.5' },
+  { name: 'D', model: 'Haiku 5.5' },
 ]
 
 function Builders() {

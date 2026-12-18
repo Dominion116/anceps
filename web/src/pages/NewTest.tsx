@@ -125,7 +125,7 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
         />
         {problem?.field === 'spec' ? <FieldProblem id="spec-problem" text={problem.text} /> : null}
         <div id="spec-hint" className="field__hint">
-          <span>In a live run, specs are sent to Groq. Do not paste anything confidential.</span>
+          <span>In a live run, specs are sent to Anthropic's Claude models. Do not paste anything confidential.</span>
           <span className="new-test__count">
             {words} of {WORD_LIMIT} words
           </span>
@@ -188,8 +188,8 @@ function WriteSpec({ spec, examples, onSpec, onExamples, onNext }: WriteSpecProp
           <label className="way way--closed">
             <input type="radio" name="way" disabled />
             <span>
-              <strong>Your own Groq key</strong>
-              Not open yet. It will use your free Groq account.
+              <strong>Your own Anthropic key</strong>
+              Not open yet. It will use your own Anthropic account.
             </span>
           </label>
           <label className="way way--closed">
