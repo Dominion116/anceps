@@ -21,10 +21,10 @@ export const SAMPLE_FIELDS: Field[] = [
 ]
 
 const MODELS: Record<BuilderName, string> = {
-  A: 'gpt-oss-120b',
-  B: 'gpt-oss-20b',
-  C: 'qwen3.8-27b',
-  D: 'gpt-oss-20b',
+  A: 'Sonnet 5.5',
+  B: 'Haiku 5.5',
+  C: 'Haiku 4.5',
+  D: 'Haiku 5.5',
 }
 
 const BUILDERS: BuilderName[] = ['A', 'B', 'C', 'D']

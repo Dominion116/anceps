@@ -122,7 +122,7 @@ export function Trouble({ run, onContinue }: TroubleProps) {
   if (run.wait) {
     const { reason, seconds, detail } = run.wait
     const title = {
-      limit: 'Waiting for Groq’s limit to reset',
+      limit: 'Waiting for the rate limit to reset',
       queue: 'You are in the queue',
       waking: 'The server is waking up',
     }[reason]

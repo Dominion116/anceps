@@ -1,13 +1,40 @@
 # What we measured with real models
 
-Measured on 17 and 18 December 2026 in a GitHub Codespace (2 CPUs, 8 GB), with `openminion==0.1.27`, Python 3.12.16 and a Groq Free account. The script is `server/checks/probe.py`; `server/checks/setup_groq.sh` rebuilds the config. These are single runs, not averages.
+## Claude models (18 December 2026)
 
-## Groq models
+On 18 December 2026 the owner switched the agents from Groq to Anthropic's Claude API. Same Codespace, `openminion==0.1.27`, `server/checks/setup_claude.sh` and `server/checks/probe.py`. Single runs, not averages.
+
+### Builder turn (spec in the message, one tool, stopped once the program is in)
+
+| Model | Input tokens | Output tokens (thinking) | Seconds | Submitted |
+| --- | --- | --- | --- | --- |
+| `claude-haiku-5-5` | 6,158 | 2,883 (1,558) | 13.9 | Yes, 948 characters |
+| `claude-haiku-4-5` | 5,056 | 1,019 | 18.0 | Yes, 893 characters |
+| `claude-sonnet-5-5` | 4,659 | 1,474 (579) | 13.0 | Yes, 651 characters |
+
+Each count covers the whole turn, including OpenMinion's extra freshness call. Anthropic reported the model we asked for each time (Haiku 4.5 as `claude-haiku-4-5-20251001`). At list prices that is about $0.002 a turn on Haiku 5.5, $0.01 on Haiku 4.5 and $0.024 on Sonnet 5.5, so a full two-round run should cost about $0.20.
+
+### What we found, and what we do about it
+
+| What we saw | What we do |
+| --- | --- |
+| OpenMinion's Anthropic setup writes `temperature: 0.2` and `max_tokens: 1024`. Sonnet 5.5 and Haiku 5.5 refuse any temperature but the default, and they think before answering | The setup script clears the temperature and sets `max_tokens` to 16,000. The probe confirmed no temperature is sent |
+| `openminion setup` refuses to run without `ANTHROPIC_API_KEY` set, but it stores only the variable's name, never its value | The script uses a placeholder when the key is absent. We searched the config for the placeholder and it was not there |
+| The extra freshness call forces a tool (`tool_choice: {type: "tool"}`). Claude Sonnet 5.5 refuses forced tools with a 400, three times per turn. Haiku 5.5 and 4.5 accept it | Accepted for now: refused requests are not billed, each took 0.2 seconds, and the turn still finished. To report to OpenMinion |
+| Approval on Sonnet 5.5: `dangerous=True` paused for approval; refused, the tool did not run; allowed, it ran | Nothing to change |
+| In one refuse test, Haiku 5.5 did not call the tool at all and replied in text, so no approval was asked | Our code treats a turn without the tool call as a failed step and retries it |
+| Peak memory was 174 MB per process, as on Groq | Nothing to change |
+
+## Earlier: Groq models (17 and 18 December 2026)
+
+Measured on 17 and 18 December 2026 in a GitHub Codespace (2 CPUs, 8 GB), with `openminion==0.1.27`, Python 3.12.16 and a Groq Free account. The script is `server/checks/probe.py`; `server/checks/setup_groq.sh` (now replaced by `setup_claude.sh`) rebuilt the config. These are single runs, not averages.
+
+### Models
 The key can use `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`. Groq reported the model we asked for on every successful call.
 
 OpenMinion's Groq setup preset recommends `llama-3.3-70b-versatile`, which this account cannot use. We set each model ourselves through the agent profile, and OpenMinion stores it as `provider_config_overrides.model`.
 
-## One builder turn (spec in the message, one tool)
+### One builder turn (spec in the message, one tool)
 | Model | Program submitted | Tokens | Seconds |
 | --- | --- | --- | --- |
 | gpt-oss-120b | Yes | 4,426 | 15.0 |
@@ -16,7 +43,7 @@ OpenMinion's Groq setup preset recommends `llama-3.3-70b-versatile`, which this 
 
 The turn is stopped with `cancel_event` as soon as `submit_program` runs. Without that, one gpt-oss-120b turn used 21,772 tokens and 175 seconds, because the turn went on after the tool had run.
 
-## What we had to change, and why
+### What we had to change, and why
 | What we saw | What we do |
 | --- | --- |
 | Memory capture is on by default and adds model calls with its own schema. On Groq these failed with `tool_use_failed` | `runtime.memory_enabled = false` for our agents |
@@ -27,12 +54,12 @@ The turn is stopped with `cancel_event` as soon as `submit_program` runs. Withou
 | Retries on `429` came less than a second apart, ignoring Groq's "try again in" time | Our limiter spaces turns per model. Profile retries set to 3 with a 15 second backoff |
 | Qwen once submitted an empty program | The submit tool rejects empty code and asks again |
 
-## Approval
+### Approval
 `propose_edit` declared `dangerous=True` stopped for the `approval_callback`, which received the tool name and the `before` and `after` arguments.
 - Refused: the tool did not run. OpenMinion replied "Confirmation denied. The action was not run."
 - Allowed: the tool ran.
 
-## Memory and secrets
+### Memory and secrets
 - Peak memory of one Python process running a turn: 174 MB.
 - After every run, no file under the OpenMinion folders or the home folder contained the key.
 

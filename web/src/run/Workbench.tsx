@@ -71,7 +71,7 @@ export function Workbench({ run, title, onAction, onContinue = () => {}, actions
             <dd>{settled}</dd>
           </div>
           <div>
-            <dt>Groq usage</dt>
+            <dt>Model usage</dt>
             <dd>{describeUsage(run)}</dd>
           </div>
         </dl>

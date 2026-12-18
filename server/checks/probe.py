@@ -1,9 +1,9 @@
-"""Measure what OpenMinion really sends to Groq, before building on it.
+"""Measure what OpenMinion really sends to the model provider, before building on it.
 
 Run from the repository root inside the Codespace:
-    .venv/bin/python server/checks/probe.py builder --agent big
+    .venv/bin/python server/checks/probe.py builder --agent haiku --inline
 
-It prints facts only: request sizes, the model Groq says it ran, tokens and
+It prints facts only: request sizes, the model the provider says it ran, tokens and
 what the tools received. It never prints headers, so the key is never shown.
 """
 
@@ -24,6 +24,8 @@ import httpx
 ROOT = Path(os.environ.get("ANCEPS_OM_ROOT", "/tmp/om"))
 CONFIG = str(ROOT / "agents.json")
 os.environ.setdefault("OPENMINION_HOME", str(ROOT / "home"))
+
+HOSTS = ("groq.com", "anthropic.com")
 
 SPEC = (
     "Members get 10% off their order. Orders of $50 or more get $5 off. "
@@ -56,15 +58,22 @@ def _watch_http() -> None:
         try:
             sent = json.loads(body)
             entry["model_sent"] = sent.get("model")
-            entry["tools_sent"] = [t.get("function", {}).get("name") for t in sent.get("tools", [])]
+            entry["tools_sent"] = [t.get("name") or t.get("function", {}).get("name") for t in sent.get("tools", [])]
             entry["tool_choice"] = sent.get("tool_choice")
             entry["messages"] = len(sent.get("messages", []))
+            entry["settings_sent"] = {k: sent[k] for k in ("max_tokens", "temperature", "top_p", "thinking", "output_config") if k in sent}
         except ValueError:
             pass
         try:
             got = response.json()
             entry["model_reported"] = got.get("model")
-            entry["usage"] = got.get("usage")
+            usage = got.get("usage") or {}
+            if "total_tokens" not in usage and "input_tokens" in usage:
+                usage["total_tokens"] = usage.get("input_tokens", 0) + usage.get("output_tokens", 0)
+            entry["usage"] = usage
+            entry["stop_reason"] = got.get("stop_reason")
+            if isinstance(got.get("content"), list):
+                entry["content_types"] = [b.get("type") for b in got["content"]]
             if response.status_code >= 400:
                 entry["error"] = _redact(json.dumps(got.get("error", got))[:600])
         except (ValueError, httpx.ResponseNotRead):
@@ -75,7 +84,7 @@ def _watch_http() -> None:
     def send_sync(self: httpx.Client, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         started = time.monotonic()
         response = original_sync(self, request, **kwargs)
-        if "groq.com" in str(request.url):
+        if any(h in str(request.url) for h in HOSTS):
             response.read()
             note(request, response, started)
         return response
@@ -83,7 +92,7 @@ def _watch_http() -> None:
     async def send_async(self: httpx.AsyncClient, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         started = time.monotonic()
         response = await original_async(self, request, **kwargs)
-        if "groq.com" in str(request.url):
+        if any(h in str(request.url) for h in HOSTS):
             await response.aread()
             note(request, response, started)
         return response
@@ -212,7 +221,7 @@ def builder(agent_id: str, timeout: float, inline: bool) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("check", choices=["builder", "approve", "refuse"])
-    parser.add_argument("--agent", default="small")
+    parser.add_argument("--agent", default="haiku")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--show-code", action="store_true")
     parser.add_argument("--inline", action="store_true", help="Put the task in the message instead of a tool")
@@ -246,6 +255,9 @@ def main() -> int:
         "request_bytes": [c["request_bytes"] for c in calls],
         "tools_per_request": [c.get("tools_sent") for c in calls],
         "models_reported": sorted({c["model_reported"] for c in calls if c.get("model_reported")}),
+        "settings_sent": [c.get("settings_sent") for c in calls],
+        "stop_reasons": [c.get("stop_reason") for c in calls],
+        "content_types": [c.get("content_types") for c in calls],
         "total_tokens": report["total_tokens"],
         "tool_calls": report["tool_calls"],
         "approvals_asked": approvals,

@@ -5,7 +5,7 @@ import { REPLAY_LABEL } from '../links'
 import { DEMO_SPEC } from './spec'
 import './Hero.css'
 
-const PARTS = ['OpenMinion', 'Groq', 'QuickJS', 'FastAPI', 'SQLite', 'React']
+const PARTS = ['OpenMinion', 'Claude', 'QuickJS', 'FastAPI', 'SQLite', 'React']
 
 export function Hero() {
   return (

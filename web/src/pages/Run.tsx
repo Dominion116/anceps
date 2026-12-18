@@ -27,10 +27,10 @@ const INTERRUPTIONS: { name: string; event: NewEvent }[] = [
     },
   },
   {
-    name: 'Groq limit',
+    name: 'Rate limit',
     event: {
       type: 'wait_started',
-      data: { reason: 'limit', seconds: 42, detail: 'Groq allows a set number of tokens each minute. Everything so far is saved, and the run goes on by itself.' },
+      data: { reason: 'limit', seconds: 42, detail: 'Anthropic allows a set number of tokens each minute. Everything so far is saved, and the run goes on by itself.' },
     },
   },
   {
@@ -46,7 +46,7 @@ const INTERRUPTIONS: { name: string; event: NewEvent }[] = [
       type: 'run_failed',
       data: {
         what: 'Builder C could not finish its program',
-        next: 'Groq refused the reply twice. Nothing is lost. Try this step again, or come back later.',
+        next: 'The model refused the reply twice. Nothing is lost. Try this step again, or come back later.',
       },
     },
   },

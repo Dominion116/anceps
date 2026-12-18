@@ -7,7 +7,7 @@ Read `PRD.md` in full before doing anything. It is the source of truth. Where th
 
 ## Decisions already made (do not reopen)
 - Name: Anceps. Demo spec: checkout and refunds.
-- Agents: Python with `openminion==0.1.27`, on Groq's Free plan.
+- Agents: Python with `openminion==0.1.27`, on Anthropic's Claude API (decided 18 Dec 2026; replaces Groq in the PRD). Builder A: `claude-sonnet-5-5`. Builders B and D: `claude-haiku-5-5`. Builder C: `claude-haiku-4-5`. Reader and editor: Sonnet 5.5. Prober and framer: Haiku 5.5. The owner has a $40 promotional credit and no payment method, so spending stops when it runs out.
 - Server: FastAPI and SQLite on Render. Web app: React, Vite, TypeScript and vanilla CSS on Vercel (root directory `web`).
 - The public app is fully live, with the limits in PRD section 9.1.
 - UI first: Phases 1 and 2 use labelled sample data.
@@ -35,13 +35,13 @@ Read `PRD.md` in full before doing anything. It is the source of truth. Where th
 - Before Phase 3, ask the owner to run `gh auth refresh -h github.com -s codespace`.
 
 ## Secrets
-- The Groq key is a Codespaces secret and a Render variable named `GROQ_API_KEY`. Never ask for it in chat, and never commit, log or display it.
+- The Anthropic key is a Codespaces secret and a Render variable named `ANTHROPIC_API_KEY`. Never ask for it in chat, and never commit, log or display it.
 
 ## Facts already researched
 - The submission is a PR to `cortensor/community-projects` under `apps/anceps`, plus a DoraHacks page.
 - `openminion/openminion` is forked and starred. Anceps is its own repo and uses the SDK as a package. The rules also ask for a clone: do that in the Codespace.
 - PRD section 7.2 lists known OpenMinion bugs, mostly from issue titles. Read an issue in full and reproduce it before mentioning it in our findings.
-- Groq's Free limits look like 100 requests and 200,000 tokens a day per model. Use a fake `run_role` in development and save real calls.
+- Real model calls cost money from the $40 credit. Use a fake `run_role` in development and save real calls. The Groq notes in `docs/MEASUREMENTS.md` are history.
 - Credit ClarifyGPT (arxiv.org/abs/2310.10996) in the README and on the landing page.
 - Programs written by a model run only in the QuickJS sandbox, never directly on the server.
 
