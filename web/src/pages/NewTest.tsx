@@ -9,6 +9,7 @@ import { SkeletonText } from '../components/Skeleton'
 import { Page } from '../components/Page'
 import { SampleNote } from '../run/parts'
 import { SAMPLE_EXAMPLE, SAMPLE_FIELDS, SAMPLE_SPEC } from '../run/sample'
+import { LATE_FEES_EXAMPLE, LATE_FEES_SPEC } from '../run/specs'
 import { startSampleRun } from '../run/useSampleRun'
 import type { Field } from '../types'
 import { WORD_LIMIT, checkSpecForm, countWords } from './validate'
@@ -104,6 +105,13 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
     setProblem(null)
   }
 
+  function loadLateFees() {
+    onSpec(LATE_FEES_SPEC)
+    onExamples([LATE_FEES_EXAMPLE])
+    setProblem(null)
+    if (live === 'open') setWay('live')
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     const found = checkSpecForm(spec, examples)
@@ -167,9 +175,18 @@ function WriteSpec({ spec, examples, onSpec, onExamples, live, onLive, onNext }:
             {words} of {WORD_LIMIT} words{words > WORD_LIMIT ? `, ${words - WORD_LIMIT} too many` : ''}
           </span>
         </div>
-        <button type="button" className="button button--outline button--small new-test__inline" onClick={loadDemo}>
-          Load the demo spec
-        </button>
+        <div className="new-test__loaders">
+          <button type="button" className="button button--outline button--small" onClick={loadDemo}>
+            Load the demo spec
+          </button>
+          <button type="button" className="button button--outline button--small" onClick={loadLateFees}>
+            Load a spec that shows splits
+          </button>
+        </div>
+        <p className="field__hint">
+          The demo spec is for the sample run. The library late-fees spec is for a live run: in our real test runs it
+          showed one to three splits. A live run can still find fewer.
+        </p>
       </div>
 
       <fieldset className="field">

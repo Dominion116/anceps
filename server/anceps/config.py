@@ -29,6 +29,8 @@ BUILDERS: dict[str, str] = {"A": "sonnet", "B": "haiku", "C": "haiku45", "D": "h
 ROLE_AGENT: dict[str, str] = {"framer": "haiku", "prober": "haiku", "reader": "sonnet", "editor": "sonnet"}
 
 MIN_WORKING_PROGRAMS = 3
+# Fewer inputs than this is not a comparison. The run stops instead of reporting "no splits".
+MIN_INPUTS = 10
 MAX_SPEC_WORDS = 400
 MAX_PROGRAM_LINES = 80
 MAX_PROBER_INPUTS = 12

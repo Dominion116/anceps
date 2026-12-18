@@ -137,3 +137,9 @@
   color: var(--color-on-danger);
   font-weight: 500;
 }
+
+.new-test__loaders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

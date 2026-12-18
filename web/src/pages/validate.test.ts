@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LATE_FEES_EXAMPLE, LATE_FEES_SPEC } from '../run/specs'
 import { WORD_LIMIT, checkSpecForm, countWords } from './validate'
 
 describe('the New test form checks', () => {
@@ -21,5 +22,10 @@ describe('the New test form checks', () => {
 
   it('accept a spec at the limit with one example, even if others are empty', () => {
     expect(checkSpecForm(words(WORD_LIMIT), ['', 'A worked example.'])).toBeNull()
+  })
+
+  it('accept the late-fees spec that the page loads, with its example', () => {
+    expect(checkSpecForm(LATE_FEES_SPEC, [LATE_FEES_EXAMPLE])).toBeNull()
+    expect(countWords(LATE_FEES_SPEC)).toBeLessThan(WORD_LIMIT)
   })
 })
