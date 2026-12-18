@@ -10,9 +10,33 @@
   font-size: var(--text-label);
 }
 
+/* "The agents are working, so wait." It turns while they work. For people who ask for less motion it stays still. */
+.spinner {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-hairline-strong);
+  border-block-start-color: var(--color-primary);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spinner-turn 0.8s linear infinite;
+  }
+
+  @keyframes spinner-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 .sample-note p {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px var(--space-3);
 }
 

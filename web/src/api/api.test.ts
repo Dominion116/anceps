@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { sampleEvents, REPLAY_ACTIONS } from '../run/sample'
 import { readRun } from '../run/state'
-import type { RunEvent } from '../types'
+import type { NewEvent, RunEvent, Step } from '../types'
 import { ApiError, deleteRun, getEvents, getHealth, sendAnswer, startRun } from './client'
-import { answerFor, isSettled, mergeEvents } from './events'
+import { answerFor, isSettled, isWorking, mergeEvents } from './events'
 
 const BASE = 'https://api.example.test'
 
@@ -85,6 +85,24 @@ describe('following a run', () => {
     const paused = [...done.slice(0, 3), { number: 4, at: 0, type: 'run_paused', data: { reason: 'x' } } as RunEvent]
     expect(isSettled(paused, false)).toBe(true)
     expect(isSettled(paused, true)).toBe(false)
+  })
+
+  it('shows the turning circle while agents work, and stops it when it is the person’s turn', () => {
+    const at = (step: Step, extra: NewEvent[] = []) =>
+      readRun([{ type: 'step_changed', data: { step, round: 1 } }, ...extra])
+    for (const step of ['created', 'framing', 'building', 'probing', 'executing', 'reading', 'editing'] as const) {
+      expect(isWorking(at(step), false, false), step).toBe(true)
+    }
+    expect(isWorking(at('choosing'), false, false)).toBe(false)
+    expect(isWorking(at('approving'), false, false)).toBe(false)
+    expect(isWorking(at('done'), false, false)).toBe(false)
+    /* The fields wait for the person, until they say go. */
+    expect(isWorking(at('confirm_fields'), false, false)).toBe(false)
+    expect(isWorking(at('confirm_fields'), false, true)).toBe(true)
+    expect(isWorking(at('confirm_fields'), true, false)).toBe(true)
+    /* A run that has failed or paused is not working. */
+    expect(isWorking(at('building', [{ type: 'run_failed', data: { what: 'x', next: 'y' } }]), false, false)).toBe(false)
+    expect(isWorking(at('building', [{ type: 'run_paused', data: { reason: 'x' } }]), false, false)).toBe(false)
   })
 
   it('reads the events a server sends, with the extra field it adds, without trouble', () => {

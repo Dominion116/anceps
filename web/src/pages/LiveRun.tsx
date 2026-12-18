@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { configured } from '../api/client'
-import { answerFor } from '../api/events'
+import { answerFor, isWorking } from '../api/events'
 import { useLiveRun } from '../api/useLiveRun'
 import { ButtonLink } from '../components/ButtonLink'
 import { Page } from '../components/Page'
@@ -55,7 +55,7 @@ function Following({ id, token }: { id: string; token: string }) {
     return (
       <Page>
         <div className="app-page app-page--narrow">
-          <LiveNote>Real Claude models are working on this run.</LiveNote>
+          <LiveNote busy>Real Claude models are working on this run.</LiveNote>
           <div className="framing" role="status" aria-busy="true">
             <h1>{live.link === 'waking' ? 'Waking the server' : 'Connecting to your run'}</h1>
             <p>{live.link === 'waking' ? WAKING_TEXT : 'This should take a moment. Keep this page open.'}</p>
@@ -74,7 +74,7 @@ function Following({ id, token }: { id: string; token: string }) {
   return (
     <Page>
       <div className="app-page">
-        <LiveNote>
+        <LiveNote busy={isWorking(run, confirmed, asked)}>
           Real Claude models are working on this run, and the answers you give are yours. Keep the full link private:
           anyone who has it can open the run.
         </LiveNote>

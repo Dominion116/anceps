@@ -18,10 +18,14 @@ export function SampleNote({ children, controls }: { children: ReactNode; contro
 }
 
 /** The same strip as the sample note, for a run that is real. */
-export function LiveNote({ children }: { children: ReactNode }) {
+export function LiveNote({ children, busy = false }: { children: ReactNode; busy?: boolean }) {
   return (
     <div className="sample-note">
       <p>
+        {busy ? <span className="spinner" aria-hidden="true" /> : null}
+        <span className="visually-hidden" role="status">
+          {busy ? 'Working. Please wait.' : ''}
+        </span>
         <strong>Live run</strong>
         <span>{children}</span>
       </p>

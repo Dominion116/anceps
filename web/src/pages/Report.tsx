@@ -56,7 +56,7 @@ function LoadedReport({ id, token }: { id: string; token: string }) {
   return (
     <Page>
       <div className="app-page app-page--narrow report">
-        <LiveNote>These results come from real Claude models, working on your spec.</LiveNote>
+        <LiveNote busy={status === 'loading'}>These results come from real Claude models, working on your spec.</LiveNote>
         {status === 'loading' ? (
           <div role="status" aria-busy="true">
             <p className="visually-hidden">Loading the report.</p>
