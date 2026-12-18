@@ -85,6 +85,8 @@ export function variations(
         candidates.add(n + 1)
       }
       candidates.delete(now)
+      /* The same rule as shrinking: an amount of 100 or more is never turned into a few cents. */
+      if (now >= 100) for (const candidate of [...candidates]) if (candidate < 100) candidates.delete(candidate)
       for (const candidate of candidates) options.push(setAt(base, leaf.path, candidate))
     }
   }
