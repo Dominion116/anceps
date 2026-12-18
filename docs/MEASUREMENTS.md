@@ -35,6 +35,8 @@ Three real runs of the whole loop in the terminal with `--auto`, so the choices 
 | Checkout and refunds | Written by hand, with quantity | All four programs agreed on all 60 inputs. No split | 9 | 41,468 | about $0.04 |
 | Library late fees | Written by the framer | One "unclear" split: is the $1 waiver checked on the fee before or after the member's half price? The scripted choice and approval went through the real editor, round 2 programs all agreed, and the fix held | 26 | 119,317 | about $0.12 |
 
+A fourth real run went through the API over HTTP, with a script playing the person (`server/checks/drive_api.py`), against the library late-fees spec: three "unclear" splits this time, three approved edits, all three fixes held, round 2 found nothing, and deleting the run left no rows behind. The same spec found one split in the earlier run, so a single run says little about how many gaps a spec has.
+
 What this shows, and what it does not:
 - **The demo spec does not reliably produce splits.** On the two checkout runs the four programs read the discount order and day 30 the same way, even though we expected those to split. The PRD lists "models share the same reading" as a risk, and here it showed. The late-fees spec did split. Two runs are not enough to say how often.
 - **The framer dropped the quantity** from the checkout input, because the spec never mentions it. The hand-written contract keeps it.
