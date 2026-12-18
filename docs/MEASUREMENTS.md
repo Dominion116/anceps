@@ -37,6 +37,8 @@ Three real runs of the whole loop in the terminal with `--auto`, so the choices 
 
 A fourth real run went through the API over HTTP, with a script playing the person (`server/checks/drive_api.py`), against the library late-fees spec: three "unclear" splits this time, three approved edits, all three fixes held, round 2 found nothing, and deleting the run left no rows behind. The same spec found one split in the earlier run, so a single run says little about how many gaps a spec has.
 
+A fifth real run went through the deployed server on Render, again with a script playing the person, on the library late-fees spec: two "unclear" splits, two approved edits, and then in round 2 one fix held and one did not hold. Round 2 also found two new splits, one the reader called a "mistake" and one "silent" (how to round half a cent). So a fix can fail, and a new wording can open a new gap. The run was deleted afterwards. Its cost was not measured.
+
 What this shows, and what it does not:
 - **The demo spec does not reliably produce splits.** On the two checkout runs the four programs read the discount order and day 30 the same way, even though we expected those to split. The PRD lists "models share the same reading" as a risk, and here it showed. The late-fees spec did split. Two runs are not enough to say how often.
 - **The framer dropped the quantity** from the checkout input, because the spec never mentions it. The hand-written contract keeps it.
