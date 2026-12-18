@@ -6,6 +6,9 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
+    # Deploy by hand (Manual Deploy in the dashboard). A change to the website, the docs or the README
+    # does not need a new server, and a rebuild takes the server down for several minutes.
+    autoDeploy: false
     envVars:
       # Set this in Render's dashboard. It is never written here.
       - key: ANTHROPIC_API_KEY
@@ -13,8 +16,10 @@ services:
       # Only this website may call the API from a browser.
       - key: ANCEPS_ALLOWED_ORIGIN
         value: https://ancepss.vercel.app
-      # Keep "closed" until live runs are meant to be open. Then set it to "open".
+      # "closed" or "open". Set it in the dashboard, and only there: a fixed value here would be put
+      # back every time Render syncs this file, which closed live runs again after they had been opened.
       - key: ANCEPS_LIVE_RUNS
-        value: closed
+        sync: false
+      # How many live runs everyone gets each day. The same applies: set it in the dashboard.
       - key: ANCEPS_DAILY_RUNS
-        value: "1"
+        sync: false
