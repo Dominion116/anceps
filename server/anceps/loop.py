@@ -256,7 +256,7 @@ class Engine:
         result = self._call_role("haiku", "Prober", lambda run: roles.probe(run, st["spec"], st["fields"], st["contract"], st["example_texts"]))
         probed = result.value["inputs"] if result.ok else []
         carried = [i for i in st["inputs"] if i["round"] < r]
-        given = [{"value": i["value"], "source": "prober"} for i in probed] + [{"value": i["value"], "source": "carried"} for i in carried]
+        given = [{"value": i["input"], "source": "prober"} for i in probed] + [{"value": i["value"], "source": "carried"} for i in carried]
         extra = max(0, TOTAL_INPUTS - len(probed)) if r == 1 else 0
         programs = [{"id": p["builder"], "code": p["code"]} for p in self._programs(r, "ready")]
         analysis = bridge.analyze(
