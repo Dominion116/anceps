@@ -1,3 +1,4 @@
+import { CookieBanner } from '../components/CookieBanner'
 import { Page } from '../components/Page'
 import { Announcement } from './Announcement'
 import { BuiltWith } from './BuiltWith'
@@ -15,16 +16,19 @@ export function Landing() {
   useMotion()
 
   return (
-    <Page banner={<Announcement />}>
-      <Hero />
-      <Problem />
-      <Split />
-      <HowItWorks />
-      <Proof />
-      <Trust />
-      <Limits />
-      <BuiltWith />
-      <Closing />
-    </Page>
+    <>
+      <Page banner={<Announcement />}>
+        <Hero />
+        <Problem />
+        <Split />
+        <HowItWorks />
+        <Proof />
+        <Trust />
+        <Limits />
+        <BuiltWith />
+        <Closing />
+      </Page>
+      <CookieBanner />
+    </>
   )
 }

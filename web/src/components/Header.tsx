@@ -9,6 +9,7 @@ const SECTIONS = [
   { label: 'How it works', to: '/#how' },
   { label: 'Why trust it', to: '/#trust' },
   { label: 'Limits', to: '/#limits' },
+  { label: 'Docs', to: '/docs' },
 ]
 
 const PROJECT = [
