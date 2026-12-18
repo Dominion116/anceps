@@ -81,16 +81,16 @@ export const QUICK_START: Article = {
     { type: 'h2', id: 'in-the-web-app', text: 'In the web app' },
     {
       type: 'p',
-      text: 'The web app currently runs on a sample written by hand. Nothing in it came from a model, and every screen says so. It is there so you can see what a real run looks like.',
+      text: 'The web app runs real Claude models on one sample spec: a library late-fees rule. It is the only sample in the app. A live run can find fewer splits than we saw, and live runs are limited to one a day for everyone.',
     },
     {
       type: 'ol',
       items: [
-        'Open [Test a spec](/new) and choose **Sample run**.',
-        'Watch the four builders hand in programs, then the inputs and the splits.',
+        'Open [Test a spec](/new) and choose **Load the sample spec**.',
+        'Choose **Start the live run**. Watch the four builders hand in programs, then the inputs and the splits.',
         'Choose a reading for each split, or write your own words.',
         'Approve or turn down the new wording. Turn one down and you can say why; the editor gets one more try.',
-        'Read the report at the end, or watch the whole thing again in the [replay](/replay).',
+        'Read the report at the end.',
       ],
     },
 
