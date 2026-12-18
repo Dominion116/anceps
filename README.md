@@ -1,94 +1,157 @@
-# Anceps ×
+<div align="center">
+  <img src="web/public/icon-512.png" width="96" alt="Anceps logo: a white serif letter A on black, with a small blue square" />
 
-> Find out how many ways your spec can be read.
+  <h1>Anceps</h1>
 
-Two good developers can read the same spec and build different things. Nobody notices until customers do. Anceps makes it happen early, on purpose.
+  <p><strong>Find out how many ways your spec can be read.</strong></p>
 
-Four builder agents, on different models and unable to see each other, each write a program from the same spec. A prober agent writes test inputs aimed at the edges of the rules. Ordinary code runs every program on every input and compares the answers. Where the programs disagree, a reader agent finds the sentence responsible and explains each reading. You choose what you meant, an editor rewrites the sentence, and you approve the change. Then four new builders start again from the corrected spec to check that they now agree.
+  <p>
+    <a href="https://ancepss.vercel.app">Live site</a> ·
+    <a href="https://ancepss.vercel.app/docs/overview">Docs</a> ·
+    <a href="docs/MEASUREMENTS.md">What we measured</a> ·
+    <a href="PRD.md">Plan</a>
+  </p>
 
-The key claim — "these programs give different answers" — is proved by running them. It is not a model's opinion.
+  <p>
+    <img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence" />
+    <img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11 or newer" />
+    <img src="https://img.shields.io/badge/node-24-339933" alt="Node 24" />
+    <img src="https://img.shields.io/badge/built%20for-Cortensor%20Hackathon%20%235-111111" alt="Built for Cortensor Hackathon 5" />
+  </p>
+</div>
+
+Two good developers can read the same spec and build different things. Nobody notices until a customer does. Anceps makes it happen early, on purpose.
+
+Four AI agents each write a small program from your spec, alone. Ordinary code runs every program on the same inputs and compares the answers. Where they differ, the spec was open to more than one reading, and Anceps finds the sentence responsible. You say what you meant, approve new wording, and four fresh agents rebuild from the corrected spec to check that they now agree.
+
+The key claim, "these programs give different answers", is proved by running them. It is not a model's opinion.
+
+> [!NOTE]
+> Anceps is a hackathon project and a work in progress. The loop runs end to end from the terminal and through the website, and real runs have finished. See [what we measured](docs/MEASUREMENTS.md), including the runs that found nothing.
 
 ## How it works
 
-1. **Spec + worked example** — you paste rules that turn one input into one output, and one case with its right answer.
-2. **Build** — four agents write four programs, each on its own model and session.
-3. **Probe** — an agent writes test inputs; code adds edge variations.
-4. **Compare** — every program runs on every input. Answers are grouped by which programs agree.
-5. **Explain** — where answers differ, a reader names the sentence, its readings, and one question.
-6. **Choose** — you pick the reading you meant, or write your own sentence.
-7. **Edit** — an agent proposes clearer wording; you approve or reject.
-8. **Recheck** — four new builders rebuild from the corrected spec and run again on the same inputs.
-
-## Try it
-
-**In the terminal** (real models, about 10 cents per run):
-
-```sh
-python3 -m venv .venv && .venv/bin/pip install openminion==0.1.27
-(cd runner && npm install)
-bash server/checks/setup_claude.sh        # builds the three Claude agents
-cd server
-../.venv/bin/python -m anceps doctor     # checks the set-up, shows no key
-../.venv/bin/python -m anceps run --spec specs/checkout/spec.txt --example specs/checkout/example.txt
-../.venv/bin/python -m anceps export --run-id <id> --db run.sqlite --out run.json
+```mermaid
+flowchart LR
+  S["Spec + worked example"] --> F["Framer<br/>names the fields"]
+  F --> B["4 builders<br/>alone, one program each"]
+  P["Prober<br/>test inputs"] --> R
+  B --> R["Code runs every program<br/>on every input"]
+  R -->|all agree| D["Report"]
+  R -->|differ| X["Reader<br/>sentence + readings"]
+  X --> C["You choose<br/>what you meant"]
+  C --> E["Editor<br/>new wording"]
+  E --> A["You approve"]
+  A --> B2["4 new builders<br/>corrected spec only"]
+  B2 --> D
 ```
 
-Use `--auto` to answer the questions from a script instead of typing them. Use `--contract specs/checkout/contract.json` to skip the framer and use a contract written by hand.
+- **Builders never see each other's programs, the test inputs or any earlier finding.** Round two builders see only the corrected spec.
+- **Code does the comparing, grouping, shrinking and checking.** Models only write programs and explain. A quoted sentence must appear in your spec word for word, or it is refused.
+- **The spec changes only when you approve an edit.**
+- **A program that fails your worked example is set aside.** At least three working programs are needed for a result.
+- **Model-written programs run only in a sandbox**: QuickJS compiled to WebAssembly, with no network, storage or clock, 200 ms and 16 MB a call.
 
-**In the browser** — the app is at [ancepss.vercel.app](https://ancepss.vercel.app) and runs on sample data labelled as such. Live runs go through your own Anthropic key (not open yet) or the shared daily run, once the server is deployed ([docs/DEPLOY.md](docs/DEPLOY.md)).
+## Quick start
 
-## What it is built on
+### In the browser
 
-| Layer | Choice |
+Open [ancepss.vercel.app](https://ancepss.vercel.app) and choose **Test a spec**. The sample run needs no key and runs on hand-written data, labelled as such. A real run on the shared server is limited to one a day for everyone, when it is switched on.
+
+### In the terminal
+
+You need Python 3.11 or newer, Node 24 and an [Anthropic API key](https://console.anthropic.com). A GitHub Codespace on this repository has the tools ready.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r server/requirements.txt
+(cd runner && npm install)
+export ANTHROPIC_API_KEY=...          # read from the environment, never written to a file
+bash server/checks/setup_claude.sh    # builds the three agents
+
+cd server
+../.venv/bin/python -m anceps doctor  # checks the set-up, never shows the key
+../.venv/bin/python -m anceps run \
+  --spec ../specs/late-fees/spec.txt \
+  --example ../specs/late-fees/example.txt \
+  --db run.sqlite
+```
+
+The run asks you which reading you meant and whether to approve each new wording. It costs between 4 and 12 cents in our runs, and stops by itself at a $5 spend limit.
+
+| Option | Meaning |
 | --- | --- |
-| Agents | OpenMinion Python SDK (`openminion==0.1.27`), Anthropic Claude |
-| Server | FastAPI, SQLite, Render |
-| Web app | React, Vite, TypeScript, vanilla CSS, Vercel |
-| Program runner | QuickJS in WebAssembly (`quickjs-emscripten 0.32.0`) |
-| Tests | pytest (server), Vitest (runner and grouping) |
+| `--auto` | Answer every question from a script. The result says so. |
+| `--contract FILE` | Use a contract you wrote and skip the framer. See `specs/checkout/contract.json`. |
+| `resume --run-id ID` | Carry on a run that stopped, without repeating paid work. |
+| `export --run-id ID --out FILE` | Write the run's events to JSON, in the format the website uses. |
+
+Every command and setting is in the [command line docs](https://ancepss.vercel.app/docs/command-line).
+
+## Models
+
+| Job | Model |
+| --- | --- |
+| Builder A, reader, editor | Claude Sonnet 5.5 |
+| Builders B and D, framer, prober | Claude Haiku 5.5 |
+| Builder C | Claude Haiku 4.5 |
+
+Each call reads the model name from the provider's reply and stops the run if it is not the one the job was given.
+
+> [!IMPORTANT]
+> All three models come from one company and can share a blind spot. Anceps says "no splits found on 60 inputs", never "your spec is clear".
+
+## What we measured
+
+Real runs against Claude, with the questions answered by a script (`--auto` or a test driver). Single runs, not averages.
+
+| Spec | Result |
+| --- | --- |
+| Checkout and refunds | One split, called a "mistake" by the reader. About $0.09. |
+| Checkout and refunds, hand-written contract | All four programs agreed on all 60 inputs. No split. About $0.04. |
+| Library late fees | One "unclear" split. The fix held in round 2. About $0.12. |
+| Library late fees, through the API | Three "unclear" splits. All three fixes held. |
+| Library late fees, on the deployed server | Two "unclear" splits. One fix held and one did not. Round 2 found two new splits. |
+
+Two things stand out. The checkout spec, written with gaps in mind, mostly did not split, so a gap you expect is not a gap you will see. And the same spec found one split in one run and three in another. Details, timings and the problems we hit are in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 ## Project structure
 
-```
-anceps/
-  web/src/            landing, new test, workbench, report, replay, live run
-  runner/src/         sandbox, compare, shrink (browser and CLI)
-  runner/test/        vitest for the runner
-  server/anceps/
-    runner_sdk.py     run_role wrapper around OpenMinion
-    roles.py          instructions and tools for each agent
-    loop.py           the state machine
-    guards.py         quote check, limits, redaction
-    limiter.py        model spend caps
-    runs.py           one thread per run, one run at a time
-    store.py          SQLite and event log
-    bridge.py         calls the QuickJS runner
-    api.py            FastAPI routes
-    cli.py            doctor, run, export commands
-    decisions.py      waiting for a person's answers
-    types.py          shared data shapes
-  server/checks/      probe.py, setup_claude.sh, drive_api.py
-  server/tests/       pytest for the server
-  specs/              checkout and library late-fees examples
-  docs/               DEPLOY.md, MEASUREMENTS.md
+```text
+runner/       QuickJS sandbox, answer comparison, grouping and shrinking (TypeScript)
+server/
+  anceps/     the loop, the agents' roles and tools, limiter, store, API and CLI (Python)
+  checks/     setup script, request probe, and a script that plays a person over HTTP
+  tests/      pytest
+web/          the website: React, Vite, TypeScript, vanilla CSS
+specs/        the two example specs, with a hand-written contract for the checkout one
+docs/         MEASUREMENTS.md and DEPLOY.md
+tools/images/ makes the favicon set and the share image
 ```
 
-## Measured results
+| Layer | Choice |
+| --- | --- |
+| Agents | [OpenMinion](https://github.com/openminion/openminion) Python SDK, `openminion==0.1.27` |
+| Server | FastAPI and SQLite, on Render |
+| Website | React 19, Vite, TypeScript, on Vercel |
+| Program runner | `quickjs-emscripten` 0.32.0 |
 
-Three real two-round runs finished on 18 December 2026 (single runs, not averages):
+## Development
 
-| Spec | Result | Cost |
-| --- | --- | --- |
-| Checkout and refunds | One split, called a "mistake" | about $0.09 |
-| Checkout and refunds (hand contract) | All four programs agreed | about $0.04 |
-| Library late fees | One "unclear" split; the fix held in round 2 | about $0.12 |
+```sh
+(cd runner && npx tsc --noEmit && npx vitest run)     # sandbox, comparison, grouping, shrinking
+(cd server && ../.venv/bin/python -m pytest -q)       # loop, roles, limiter, store, API
+(cd web && npm install && npm run build)              # typecheck, tests, build, per-page HTML
+```
 
-See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) for model timings, tokens, and what we changed because of it.
+The server and runner tests use stand-in models, so they cost nothing and need no key. They do run the real sandbox, so they need Node and `npm install` in `runner`. To put the server online, see [docs/DEPLOY.md](docs/DEPLOY.md).
 
-> **Warning:** "No splits found" does not mean your spec is clear. Models can share the same wrong reading. Anceps says "no splits found on 60 inputs", never "your spec is clear."
+> [!WARNING]
+> Never put an API key in a file in this repository, an issue or a chat. The tools read `ANTHROPIC_API_KEY` from the environment and strip anything that looks like a key before storing or exporting text.
 
 ## Prior work
 
-[ClarifyGPT](https://arxiv.org/abs/2310.10996) samples several solutions and asks a question when they differ. In Anceps the product is the corrected spec: it names the sentence, uses different models, and rechecks the fix with new builders. The comparison idea also comes from N-version programming and differential testing.
+[ClarifyGPT](https://arxiv.org/abs/2310.10996) samples several solutions to a request, compares their outputs and asks a question when they differ, to write better code. Anceps takes that core idea and aims it at the spec: the product is the corrected spec, it names the sentence responsible, it uses models of different sizes, and it rechecks the fix with new builders. Running independent versions and comparing them also comes from N-version programming and differential testing.
 
-Built with help from AI coding tools. [OpenMinion](https://github.com/openminion/openminion) is forked and starred.
+## AI assistance
+
+This project was built with help from AI coding tools.
