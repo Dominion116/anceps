@@ -13,13 +13,11 @@ import type { NewEvent } from '../types'
 import { Notice } from './Notice'
 import './LiveRun.css'
 
+const WAKING_TEXT = 'The free server sleeps when nobody uses it. It can take about a minute to start. Keep this page open.'
+
 const WAKING: NewEvent = {
   type: 'wait_started',
-  data: {
-    reason: 'waking',
-    seconds: null,
-    detail: 'The free server sleeps when nobody uses it. It can take about a minute to start. Keep this page open.',
-  },
+  data: { reason: 'waking', seconds: null, detail: WAKING_TEXT },
 }
 
 /** A real run on the server. The secret in the address, after the #, is what opens it. */
@@ -60,9 +58,7 @@ function Following({ id, token }: { id: string; token: string }) {
           <div className="framing" role="status">
             <h1>{live.link === 'waking' ? 'Waking the server' : 'Connecting to your run'}</h1>
             <p>
-              {live.link === 'waking'
-                ? WAKING.data.detail
-                : 'This should take a moment. Keep this page open.'}
+              {live.link === 'waking' ? WAKING_TEXT : 'This should take a moment. Keep this page open.'}
             </p>
           </div>
         </div>
