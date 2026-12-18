@@ -1,4 +1,5 @@
 import { analyze, evaluate, type AnalyzeRequest, type EvaluateRequest } from './analyze.ts'
+import { checkContract, validate, type Contract } from './contract.ts'
 
 /**
  * Reads one JSON request on standard input and writes one JSON answer on standard output.
@@ -16,7 +17,11 @@ async function main(): Promise<void> {
   let answer: unknown
   if (request.command === 'analyze') answer = await analyze(request as unknown as AnalyzeRequest)
   else if (request.command === 'evaluate') answer = await evaluate(request as unknown as EvaluateRequest)
-  else throw new Error(`unknown command ${request.command}`)
+  else if (request.command === 'check_contract') answer = { problem: checkContract((request as unknown as { contract: unknown }).contract) }
+  else if (request.command === 'check_inputs') {
+    const { contract, inputs } = request as unknown as { contract: Contract; inputs: unknown[] }
+    answer = { problems: inputs.map((input) => validate(contract.input, input)) }
+  } else throw new Error(`unknown command ${request.command}`)
   process.stdout.write(JSON.stringify(answer))
 }
 

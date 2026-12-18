@@ -92,3 +92,20 @@ describe('edge variations', () => {
     for (const day of [29, 30, 31]) expect(days).toContain(day)
   })
 })
+
+describe('checking a contract the framer wrote', () => {
+  it('accepts the demo contract, with its worked example', async () => {
+    const { checkContract } = await import('../src/contract.ts')
+    expect(checkContract(CHECKOUT)).toBeNull()
+  })
+
+  it('names the problem in plain words', async () => {
+    const { checkContract } = await import('../src/contract.ts')
+    const withInput = (input: unknown) => ({ ...CHECKOUT, input })
+    expect(checkContract({ ...CHECKOUT, output: { paid_cents: 'decimal' } })).toMatch(/whole cents/)
+    expect(checkContract(withInput({ type: 'object', fields: { n: { type: 'index', into: 'items' } } }))).toMatch(/"into"/)
+    expect(checkContract(withInput({ type: 'blob' }))).toMatch(/unknown type/)
+    const badExample = { ...CHECKOUT, examples: [{ input: { items: [], member: false, returned: 0, days: 1 }, output: {} }] }
+    expect(checkContract(badExample)).toMatch(/example 0/)
+  })
+})

@@ -81,3 +81,63 @@ export function validateOutput(contract: Contract, value: unknown): string | nul
   }
   return null
 }
+
+/** Is this schema well formed? Returns a plain reason, or null. */
+export function checkSchema(schema: unknown, siblings?: Record<string, unknown>): string | null {
+  if (!isRecord(schema)) return 'a field description must be an object'
+  switch (schema.type) {
+    case 'integer':
+      for (const key of ['min', 'max'] as const) {
+        if (schema[key] !== undefined && typeof schema[key] !== 'number') return `${key} must be a number`
+      }
+      if (typeof schema.min === 'number' && typeof schema.max === 'number' && schema.min > schema.max) return 'min is above max'
+      return null
+    case 'boolean':
+      return null
+    case 'index': {
+      if (typeof schema.into !== 'string') return 'an index needs "into", the name of a list'
+      const target = siblings?.[schema.into]
+      if (!isRecord(target) || target.type !== 'array') return `"into" must name a list next to it: ${schema.into}`
+      return null
+    }
+    case 'array': {
+      for (const key of ['min_items', 'max_items'] as const) {
+        if (schema[key] !== undefined && typeof schema[key] !== 'number') return `${key} must be a number`
+      }
+      return checkSchema(schema.of)
+    }
+    case 'object': {
+      if (!isRecord(schema.fields) || Object.keys(schema.fields).length === 0) return 'an object needs fields'
+      for (const [name, sub] of Object.entries(schema.fields)) {
+        const problem = checkSchema(sub, schema.fields)
+        if (problem) return `${name}: ${problem}`
+      }
+      return null
+    }
+    default:
+      return `unknown type ${String(schema.type)}`
+  }
+}
+
+/** Checks a whole contract, including that its worked examples fit it. */
+export function checkContract(value: unknown): string | null {
+  if (!isRecord(value)) return 'the contract must be an object'
+  const input = checkSchema(value.input)
+  if (input) return `input: ${input}`
+  if (!isRecord(value.input) || value.input.type !== 'object') return 'input must be an object with fields'
+  if (!isRecord(value.output) || Object.keys(value.output).length === 0) return 'output must name at least one field'
+  for (const [name, kind] of Object.entries(value.output)) {
+    if (kind !== 'integer') return `output ${name} must be "integer": money is in whole cents`
+  }
+  const contract = value as unknown as Contract
+  const examples = (value as { examples?: unknown }).examples
+  if (examples !== undefined) {
+    if (!Array.isArray(examples)) return 'examples must be a list'
+    for (const [index, example] of examples.entries()) {
+      if (!isRecord(example)) return `example ${index} must have an input and an output`
+      const bad = validate(contract.input, example.input) ?? validateOutput(contract, example.output)
+      if (bad) return `example ${index}: ${bad}`
+    }
+  }
+  return null
+}

@@ -1,0 +1,13 @@
+[project]
+name = "anceps"
+version = "0.1.0"
+description = "Anceps: find the sentence of a spec that makes independent builders disagree."
+requires-python = ">=3.11"
+dependencies = ["openminion==0.1.27"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

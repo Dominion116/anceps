@@ -1,5 +1,5 @@
-from __future__ import annotations
+import sys
 
 from .cli import main
 
-__all__ = ["main"]
+sys.exit(main())
