@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
+import { configured } from '../api/client'
+import { useRunOnce } from '../api/useLiveRun'
 import { ButtonLink } from '../components/ButtonLink'
 import { Page } from '../components/Page'
-import { Answer, SampleNote, StatusBadge } from '../run/parts'
+import { Answer, LiveNote, SampleNote, StatusBadge } from '../run/parts'
 import { SpecText } from '../run/SpecText'
 import { readRun, splitStatus } from '../run/state'
 import type { RunState } from '../run/state'
@@ -13,35 +15,70 @@ import './Report.css'
 
 export function Report() {
   const { id } = useParams()
+  return id === 'sample' ? <SampleReport /> : <LiveReport id={id ?? ''} />
+}
+
+function SampleReport() {
   const run = useMemo(() => readRun(readSampleRun()), [])
-
-  if (id !== 'sample') {
-    return (
-      <Notice title="We cannot find that report">
-        Runs on real models are not open yet, so there is nothing at this address.
-      </Notice>
-    )
-  }
-
   return (
     <Page>
       <div className="app-page app-page--narrow report">
         <SampleNote>We wrote this run by hand. These are not results from agents.</SampleNote>
-        {run.step === 'done' ? (
-          <FinishedReport run={run} />
-        ) : (
-          <>
-            <h1>This run is not finished</h1>
-            <p>The report is ready once every split has an answer and the fixes have been checked.</p>
-            <div>
-              <ButtonLink to="/run/sample" kind="filled">
-                Go to the run
-              </ButtonLink>
-            </div>
-          </>
-        )}
+        <ReportBody run={run} back="/run/sample" />
       </div>
     </Page>
+  )
+}
+
+function LiveReport({ id }: { id: string }) {
+  const token = useLocation().hash.slice(1)
+  if (!configured() || !token) {
+    return (
+      <Notice title="We cannot find that report">
+        The address is missing the secret that opens a run, or live runs are not set up here. Use the full link you were given.
+      </Notice>
+    )
+  }
+  return <LoadedReport id={id} token={token} />
+}
+
+function LoadedReport({ id, token }: { id: string; token: string }) {
+  const { events, status } = useRunOnce(id, token)
+  const run = useMemo(() => readRun(events), [events])
+  if (status === 'gone') {
+    return (
+      <Notice title="This report is gone">
+        The run was deleted, it is more than 30 days old, or the link is not complete.
+      </Notice>
+    )
+  }
+  return (
+    <Page>
+      <div className="app-page app-page--narrow report">
+        <LiveNote>These results come from real Claude models, working on your spec.</LiveNote>
+        {status === 'loading' ? <p role="status">Loading the report.</p> : null}
+        {status === 'unreachable' ? (
+          <p role="alert">The server did not answer. It may be waking up. Reload this page in a minute.</p>
+        ) : null}
+        {status === 'ok' ? <ReportBody run={run} back={`/run/${id}#${token}`} /> : null}
+      </div>
+    </Page>
+  )
+}
+
+function ReportBody({ run, back }: { run: RunState; back: string }) {
+  return run.step === 'done' ? (
+    <FinishedReport run={run} />
+  ) : (
+    <>
+      <h1>This run is not finished</h1>
+      <p>The report is ready once every split has an answer and the fixes have been checked.</p>
+      <div>
+        <ButtonLink to={back} kind="filled">
+          Go to the run
+        </ButtonLink>
+      </div>
+    </>
   )
 }
 

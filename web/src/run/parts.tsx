@@ -17,6 +17,18 @@ export function SampleNote({ children, controls }: { children: ReactNode; contro
   )
 }
 
+/** The same strip as the sample note, for a run that is real. */
+export function LiveNote({ children }: { children: ReactNode }) {
+  return (
+    <div className="sample-note">
+      <p>
+        <strong>Live run</strong>
+        <span>{children}</span>
+      </p>
+    </div>
+  )
+}
+
 export function StatusBadge({ status }: { status: SplitStatus }) {
   return <span className={`status status--${status}`}>{STATUS_TEXT[status]}</span>
 }

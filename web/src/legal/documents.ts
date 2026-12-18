@@ -80,7 +80,7 @@ export const PRIVACY: Article = {
         'What the agents produce from them: the fields, the programs and their assumptions, the test inputs, the answers, the splits and the new wording.',
         'Your choices and approvals.',
         'Counts of requests and tokens, and the time each step took.',
-        'A random run address and a secret that goes with it. We store only a scrambled form of the secret. Anyone with the full link can open the run, so treat the link as private.',
+        'A random run address and a secret that goes with it. The secret is the part of the link after the `#`, which your browser never sends to our hosting logs. We store only a scrambled form of it. Anyone with the full link can open the run, so treat the link as private.',
       ],
     },
     {
