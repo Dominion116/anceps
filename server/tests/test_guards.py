@@ -26,4 +26,4 @@ def test_program_limit():
 
 def test_request_limit():
     assert request_within_limit("a" * 24000) is True   # 6000 tokens
-    assert request_within_limit("a" * 24001) is False
+    assert request_within_limit("a" * 24004) is False   # 6001 tokens

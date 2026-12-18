@@ -39,7 +39,7 @@ def test_full_loop_finishes():
     assert outcome.round == 1
     assert len(outcome.programs) == 4
     assert all(p.status == "ready" for p in outcome.programs)
-    assert len(outcome.results[1].programs) == 4
+    assert outcome.results[1].programs == 4
     # One call per builder plus one prober call.
     builder_calls = [c for c in fake.calls if c["role"] == "builder"]
     assert len(builder_calls) == 4
