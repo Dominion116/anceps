@@ -10,6 +10,7 @@ Read `PRD.md` in full before doing anything. It is the source of truth. Where th
 - Agents: Python with `openminion==0.1.27`, on Anthropic's Claude API (decided 18 Dec 2026; replaces Groq in the PRD). Builder A: `claude-sonnet-5-5`. Builders B and D: `claude-haiku-5-5`. Builder C: `claude-haiku-4-5`. Reader and editor: Sonnet 5.5. Prober and framer: Haiku 5.5. The owner has a $40 promotional credit and no payment method, so spending stops when it runs out.
 - Server: FastAPI and SQLite on Render. Web app: React, Vite, TypeScript and vanilla CSS on Vercel (root directory `web`).
 - The public app is fully live, with the limits in PRD section 9.1.
+- Live updates use long polling, not server-sent events. Programs run in the QuickJS sandbox on the server, through Node, until the browser Web Worker is built. Live runs are closed until `ANCEPS_LIVE_RUNS=open`. The deploy steps are in `docs/DEPLOY.md`.
 - UI first: Phases 1 and 2 use labelled sample data.
 - The owner records the demo video after the build. Do not work on it yet.
 

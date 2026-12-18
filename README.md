@@ -12,7 +12,7 @@ Two good developers can read the same spec and build different things. Anceps ma
 
 ## Status
 
-Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.app](https://ancepss.vercel.app) and currently runs on sample data written by hand, labelled as such. The core loop works from the terminal: real two-round runs have finished (see [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)), but the web app is not connected to it yet. See [PRD.md](PRD.md) for the full plan.
+Work in progress for Cortensor Hackathon #5. The web app is at [ancepss.vercel.app](https://ancepss.vercel.app) and currently runs on sample data written by hand, labelled as such. The core loop works from the terminal, and the web app is connected to it through a server: real two-round runs have finished (see [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)). Live runs on the public site are switched off until the server is deployed ([docs/DEPLOY.md](docs/DEPLOY.md)). See [PRD.md](PRD.md) for the full plan.
 
 ## Try it in the terminal
 
@@ -33,7 +33,7 @@ The run asks you which reading you meant and whether to approve each new wording
 ## What it is built on
 
 - Agents: [OpenMinion](https://github.com/openminion/openminion) Python SDK (`openminion==0.1.27`), with three Claude models from Anthropic (Sonnet 5.5, Haiku 5.5 and Haiku 4.5)
-- Server: FastAPI and SQLite
+- Server: FastAPI and SQLite, on Render
 - Web app: React, Vite, TypeScript and vanilla CSS
 - Programs written by a model run only inside a QuickJS sandbox, never directly on the server
 
