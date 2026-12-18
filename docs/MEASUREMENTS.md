@@ -25,6 +25,24 @@ Each count covers the whole turn, including OpenMinion's extra freshness call. A
 | In one refuse test, Haiku 5.5 did not call the tool at all and replied in text, so no approval was asked | Our code treats a turn without the tool call as a failed step and retries it |
 | Peak memory was 174 MB per process, as on Groq | Nothing to change |
 
+## Core loop runs (18 December 2026)
+
+Three real runs of the whole loop in the terminal with `--auto`, so the choices and approvals came from a script and not a person. Single runs, not averages. Each ran the four builders on Sonnet 5.5, Haiku 5.5, Haiku 4.5 and Haiku 5.5, and every model name reported by Anthropic matched.
+
+| Spec | Contract | Result | Requests | Tokens | Cost |
+| --- | --- | --- | --- | --- | --- |
+| Checkout and refunds | Written by the framer | One split, called a "mistake" by the reader: three programs refund what the member paid after the discount, one refunds the full price. No choice was needed, so no round 2 | 15 | 78,599 | about $0.09 |
+| Checkout and refunds | Written by hand, with quantity | All four programs agreed on all 60 inputs. No split | 9 | 41,468 | about $0.04 |
+| Library late fees | Written by the framer | One "unclear" split: is the $1 waiver checked on the fee before or after the member's half price? The scripted choice and approval went through the real editor, round 2 programs all agreed, and the fix held | 26 | 119,317 | about $0.12 |
+
+What this shows, and what it does not:
+- **The demo spec does not reliably produce splits.** On the two checkout runs the four programs read the discount order and day 30 the same way, even though we expected those to split. The PRD lists "models share the same reading" as a risk, and here it showed. The late-fees spec did split. Two runs are not enough to say how often.
+- **The framer dropped the quantity** from the checkout input, because the spec never mentions it. The hand-written contract keeps it.
+- **A split is only as good as its simplest input.** The first shrinker went down to a price of 5 cents, where half-cent rounding hid the real disagreement. Amounts of $1.00 or more now stay at $1.00 or more.
+- **The account's rate limits are far above what we feared.** Response headers showed 5,000,000 input tokens, 1,000,000 output tokens and 5,000 to 10,000 requests a minute for each model. The limiter uses a tenth of that.
+- **The sandbox is safe but not always quick.** A program that eats memory is stopped at 16 MB, but it can take 2 to 8 seconds to get there. A JavaScript stack above 128 KB overflows the WebAssembly build itself, so the limit is 128 KB, not the 512 KB we first set.
+- **Not yet checked with real models:** a rejected edit followed by a second try, and a run where the reader says "silent" (no sentence covers the case). Both work with stand-in models in the tests.
+
 ## Earlier: Groq models (17 and 18 December 2026)
 
 Measured on 17 and 18 December 2026 in a GitHub Codespace (2 CPUs, 8 GB), with `openminion==0.1.27`, Python 3.12.16 and a Groq Free account. The script is `server/checks/probe.py`; `server/checks/setup_groq.sh` (now replaced by `setup_claude.sh`) rebuilt the config. These are single runs, not averages.
