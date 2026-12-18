@@ -28,16 +28,6 @@ class _Window:
     reset: float = 0.0
 
 
-@dataclass
-class _Usage:
-    minute: _Window = field(default_factory=_Window)
-    day: _Window = field(default_factory=_window_day)
-
-
-def _window_day() -> _Window:
-    return _Window(reset=_next_day())
-
-
 def _next_day() -> float:
     import datetime
 
@@ -46,6 +36,16 @@ def _next_day() -> float:
         hour=0, minute=0, second=0, microsecond=0
     )
     return tomorrow.timestamp()
+
+
+def _window_day() -> _Window:
+    return _Window(reset=_next_day())
+
+
+@dataclass
+class _Usage:
+    minute: _Window = field(default_factory=_Window)
+    day: _Window = field(default_factory=_window_day)
 
 
 class Limiter:
