@@ -18,7 +18,8 @@ export interface Limits {
 export const DEFAULT_LIMITS: Limits = {
   timeMs: 200,
   memoryBytes: 16 * 1024 * 1024,
-  stackBytes: 512 * 1024,
+  /* 512 KB is more than the WebAssembly build has, and overflows the host instead of the program. */
+  stackBytes: 128 * 1024,
 }
 
 /** No clock and no randomness, so the same program always gives the same answer. */
@@ -58,7 +59,12 @@ export async function runProgram(code: string, input: unknown, limits: Limits = 
     runtime.setInterruptHandler(shouldInterruptAfterDeadline(Date.now() + limits.timeMs))
     const vm = runtime.newContext()
     try {
-      const result = vm.evalCode(`${PRELUDE}\n${code}\n${callSource(input)}`, 'program.js')
+      let result: ReturnType<typeof vm.evalCode>
+      try {
+        result = vm.evalCode(`${PRELUDE}\n${code}\n${callSource(input)}`, 'program.js')
+      } catch {
+        return { ok: false, error: 'crash' }
+      }
       if (result.error) {
         const failure = classify(vm.dump(result.error))
         result.error.dispose()

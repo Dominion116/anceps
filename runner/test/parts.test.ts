@@ -50,7 +50,7 @@ describe('shrinking', () => {
         { price: 990, quantity: 1 },
       ],
       member: true,
-      returned: 2,
+      returned: 0,
       days: 40,
     }
     /* The split needs a member and a total of at least 5000. */

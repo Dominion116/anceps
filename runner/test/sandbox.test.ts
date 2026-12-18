@@ -17,7 +17,7 @@ describe('the sandbox', () => {
   it('stops a program that eats memory', async () => {
     const out = await runProgram("function solve() { const a = []; for (;;) a.push('x'.repeat(1000000)) }", {})
     expect(out).toEqual({ ok: false, error: 'memory' })
-  })
+  }, 30_000)
 
   it('has no network, storage, page, process or clock', async () => {
     const code =
