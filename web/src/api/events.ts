@@ -28,3 +28,10 @@ export function isSettled(events: RunEvent[], running: boolean): boolean {
   if (last.type === 'run_failed' || last.type === 'run_paused') return true
   return events.some((event) => event.type === 'step_changed' && event.data.step === 'done')
 }
+
+/** Are the agents busy, as opposed to waiting for the person, or finished? Shown as a turning circle. */
+export function isWorking(run: RunState, fieldsConfirmed: boolean, confirmSent: boolean): boolean {
+  if (run.failed || run.paused || run.step === 'done') return false
+  if (run.step === 'confirm_fields') return confirmSent || fieldsConfirmed
+  return run.step !== 'choosing' && run.step !== 'approving'
+}
