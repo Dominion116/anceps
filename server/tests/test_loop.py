@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from anceps.decisions import ScriptedDecisions
@@ -51,6 +53,9 @@ def test_a_full_two_round_run_with_stand_in_models():
         assert needed in types
     assert types.index("choice_made") < types.index("edit_proposed") < types.index("edit_decided") < types.index("split_checked")
     assert state["decided_by"] == "script"
+    # Every input is listed once, however many rounds used it.
+    keys = [json.dumps(i["value"], sort_keys=True) for i in state["inputs"]]
+    assert len(keys) == len(set(keys)) == 60
 
 
 def test_events_match_the_web_format():

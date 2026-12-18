@@ -110,8 +110,8 @@ class Engine:
         self.state["done"].append(key)
         self._save()
 
-    def _on_wait(self, phase: str, seconds: float) -> None:
-        if phase == "start":
+    def _on_wait(self, moment: str, seconds: float) -> None:
+        if moment == "start":
             self._emit("wait_started", {"reason": "limit", "seconds": int(seconds), "detail": "The model's rate limit was close, so the run is waiting a moment. Nothing is lost."})
         else:
             self._emit("wait_ended", {})
@@ -264,8 +264,8 @@ class Engine:
             inputs=given, spec=st["spec"], addVariations=extra, seed=r, keepSplits=SPLITS_PER_ROUND,
         )
         st["analysis"][str(r)] = analysis
-        st["inputs"] = [i for i in st["inputs"] if i["round"] < r] + [
-            {"value": i["value"], "source": i["source"], "round": r if i["source"] != "carried" else 1} for i in analysis["inputs"]
+        st["inputs"] = [
+            {"value": i["value"], "source": i["source"], "round": 1 if i["source"] == "carried" else r} for i in analysis["inputs"]
         ]
         by_source = {s: sum(1 for i in analysis["inputs"] if i["source"] == s) for s in ("prober", "code", "carried")}
         self._emit("inputs_ready", {"round": r, "fromProber": by_source["prober"], "fromCode": by_source["code"], "carriedOver": by_source["carried"]})
