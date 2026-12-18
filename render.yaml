@@ -1,0 +1,20 @@
+# The Anceps server on Render. The website is on Vercel, with its root directory set to `web`.
+services:
+  - type: web
+    name: anceps-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Set this in Render's dashboard. It is never written here.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Only this website may call the API from a browser.
+      - key: ANCEPS_ALLOWED_ORIGIN
+        value: https://ancepss.vercel.app
+      # Keep "closed" until live runs are meant to be open. Then set it to "open".
+      - key: ANCEPS_LIVE_RUNS
+        value: closed
+      - key: ANCEPS_DAILY_RUNS
+        value: "1"

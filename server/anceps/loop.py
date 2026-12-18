@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 from . import bridge, roles
 from .config import AGENTS, BUILDERS, MIN_WORKING_PROGRAMS, SPLITS_PER_ROUND, TOTAL_INPUTS
-from .decisions import Decisions
+from .decisions import Decisions, NoAnswer, Stopped
 from .guards import check_quote, redact, replace_once
 from .limiter import Limiter, SpendCapReached
 from .runner_sdk import RoleResult, run_role
@@ -60,6 +60,7 @@ class Engine:
         run_role_fn: Callable[..., RoleResult] = run_role,
         limiter: Limiter | None = None,
         on_event: Callable[[dict[str, Any]], None] | None = None,
+        stop_check: Callable[[], bool] | None = None,
     ) -> None:
         self.store = store
         self.state = state
@@ -67,6 +68,7 @@ class Engine:
         self.run_role = run_role_fn
         self.limiter = limiter or Limiter()
         self.on_event = on_event
+        self.stop_check = stop_check
         self.state["decided_by"] = decisions.decided_by
 
     # ---- creating and opening runs ----
@@ -106,6 +108,8 @@ class Engine:
     def _once(self, key: str, work: Callable[[], None]) -> None:
         if key in self.state["done"]:
             return
+        if self.stop_check is not None and self.stop_check():
+            raise Stopped()
         work()
         self.state["done"].append(key)
         self._save()
@@ -167,6 +171,12 @@ class Engine:
                 return self._finish()
             self._round(2)
             return self._finish()
+        except Stopped:
+            return self.state
+        except NoAnswer as silence:
+            self._emit("run_paused", {"reason": f"{silence} Everything so far is saved."})
+            self._save()
+            return self.state
         except RunFailed as failure:
             return self._fail(failure.what, failure.next_step)
         except SpendCapReached as stop:
