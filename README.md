@@ -71,6 +71,7 @@ Use the sample spec that is already in the app. It is a short library late-fees 
 
 Things to know:
 - A real run uses Claude models paid for by us, so there is **one run a day for everyone**. If it says the run is taken or not open, try again later.
+- The server runs on Render's free plan and may sleep when idle. The first request after that can take about a minute while it wakes up.
 - A run can find fewer splits than we saw, or none. "No splits found" means these four models read the spec the same way. It does not prove the spec is clear.
 - Do not paste anything confidential. Specs are sent to Anthropic's Claude models.
 
